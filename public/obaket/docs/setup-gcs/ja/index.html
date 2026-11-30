@@ -6,13 +6,14 @@
   console の手順は Google の公式の文書 (2026-11-26 に読んだもの) に合わせてある。日本語の頁のボタン名と画像 (このディレクトリの *.webp) は、
   2026-11-26 に日本語の console で撮ったもの (プロジェクト obaket。アカウントのアイコンと HMAC キーの値は塗りつぶした。撮影に使った bucket・サービスアカウント・キーは消した)。最小の権限 (Storage Object User) は obaket の
   support-storage-services.md の「HMAC key の用意」と同じで、実アカウントでの確認は obaket issue 1539。
+  JSON キーの節 (obaket issue 1581) は 2026-11-30 に足した。console のボタン名 (キー タブ・キーを追加・新しい鍵を作成) は日本語の console で撮っておらず、画像も無い。
 -->
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Google Cloud Storage を接続する | Obaket</title>
-  <meta name="description" content="Google Cloud で HMAC キーを作り、Google Cloud Storage の bucket を macOS のアプリ Obaket に接続する手順。">
+  <meta name="description" content="Google Cloud で HMAC キーか JSON キーを作り、Google Cloud Storage の bucket を macOS のアプリ Obaket に接続する手順。">
   <link rel="canonical" href="https://jiikko.com/obaket/docs/setup-gcs/ja/" />
   <link rel="alternate" hreflang="en" href="https://jiikko.com/obaket/docs/setup-gcs/" />
   <link rel="alternate" hreflang="ja" href="https://jiikko.com/obaket/docs/setup-gcs/ja/" />
@@ -86,23 +87,54 @@
       display: block;
     }
     figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--muted); }
+    th { color: var(--fg); background: var(--card); }
+    /* キーの種類のタブ。radio は body の直下に 1 組だけ置き、頁の中の全部のタブの列 (label) と中身をこの 1 組で切り替える
+       (手順 4 で選んだ種類が、手順 5・キーの入れ替えにも続く)。JS 無しで動く。radio を fixed にするのは、
+       label を押したときに radio へ focus が移って頁の先頭へ scroll しないため */
+    .auth-radio { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .auth-tabs { display: flex; gap: 4px; margin: 16px 0 0; border-bottom: 1px solid var(--border); }
+    .auth-tabs label {
+      padding: 8px 18px;
+      cursor: pointer;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      margin-bottom: -1px;
+    }
+    #auth-hmac:checked ~ .container .tab-hmac,
+    #auth-json:checked ~ .container .tab-json {
+      color: var(--fg);
+      font-weight: 600;
+      background: var(--bg);
+      border-color: var(--border);
+    }
+    #auth-hmac:focus-visible ~ .container .tab-hmac,
+    #auth-json:focus-visible ~ .container .tab-json { outline: 2px solid var(--brand); outline-offset: -2px; }
+    .auth-panel { border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; padding: 18px 18px 4px; margin-bottom: 20px; }
+    #auth-hmac:checked ~ .container .only-json,
+    #auth-json:checked ~ .container .only-hmac { display: none; }
   </style>
 </head>
 <body>
+  <input type="radio" name="auth" id="auth-hmac" class="auth-radio" checked aria-label="HMAC キーの手順を表示する">
+  <input type="radio" name="auth" id="auth-json" class="auth-radio" aria-label="JSON キーの手順を表示する">
   <div class="container">
     <p class="breadcrumb"><a href="/obaket/">Obaket</a> · <a href="../">English</a></p>
     <h1>Obaket に Google Cloud Storage を接続する</h1>
-    <p class="last-updated">最終更新日: 2026 年 11 月 26 日</p>
+    <p class="last-updated">最終更新日: 2026 年 11 月 30 日</p>
 
 
     <p>Obaket は、クラウドストレージのファイルを扱う macOS のアプリです。Google Cloud Storage の bucket を接続すると、ほかのクラウドストレージと同じ窓で bucket の中を扱えます。ファイルとフォルダの閲覧、サムネイルでのプレビュー、アップロードとダウンロード、名前の変更・移動・コピー・削除ができます。</p>
-    <p>Obaket は、1 つの bucket に <strong>HMAC キー</strong> (<em>アクセスキー</em> と <em>シークレット</em>) で接続します。このページでは、Google Cloud の console で bucket・サービスアカウント・HMAC キーを作り、Obaket に入力するまでを説明します。bucket と HMAC キーを既に持っているなら、<a href="#connect">Obaket で接続する</a> へ進んでください。</p>
+    <p>Obaket は、サービスアカウントの <strong>HMAC キー</strong> か <strong>JSON キー</strong> で 1 つの bucket に接続します。<strong>作るキーはどちらか 1 つだけ</strong>です (選び方は<a href="#keys">手順 4</a>)。このページでは、Google Cloud の console で bucket・サービスアカウント・キーを作り、Obaket に入力するまでを説明します。bucket とキーを既に持っているなら、<a href="#connect">Obaket で接続する</a> へ進んでください。</p>
 
     <h2>始める前に</h2>
     <ul>
       <li><strong>macOS 15 以降</strong>の Mac と、「接続を追加」に Google Cloud Storage が出るバージョンの <a href="https://apps.apple.com/jp/app/obaket/id6768261740?mt=12" target="_blank" rel="noopener noreferrer">Obaket (Mac App Store)</a>。</li>
       <li>Cloud Storage を使える Google Cloud のプロジェクト。プロジェクトに請求先の設定を求められることがあります。</li>
-      <li>そのプロジェクトで bucket・サービスアカウント・HMAC キーを作る権限。プロジェクトのオーナーは全部を持っています。オーナーでなければ、次の 3 つのロールを管理者に頼んでください: <strong>Storage Admin</strong>・<strong>Create Service Accounts</strong>・<strong>Storage HMAC Key Admin</strong>。</li>
+      <li>そのプロジェクトで bucket・サービスアカウント・キーを作る権限。プロジェクトのオーナーは全部を持っています。オーナーでなければ、次のロールを管理者に頼んでください: <strong>Storage Admin</strong>・<strong>Create Service Accounts</strong> と、HMAC キーなら <strong>Storage HMAC Key Admin</strong>、JSON キーなら <strong>Service Account Key Admin</strong>。</li>
     </ul>
     <p>ボタンやメニューの名前は、Google Cloud の console を日本語で表示したときのものです。画像のアカウントのアイコンとキーの値は伏せてあります。</p>
 
@@ -154,7 +186,28 @@
     </ol>
     <p><strong>Storage オブジェクト ユーザー</strong> (Storage Object User) を付けると、そのアカウントはオブジェクトの一覧・読み出し・作成・置き換え・削除と、マルチパートアップロードができます。アクセスと保持の設定の変更が増えるだけの <strong>Storage Object Admin</strong> は要りません。Google の <a href="https://docs.cloud.google.com/storage/docs/access-control/using-iam-permissions" target="_blank" rel="noopener noreferrer">Use IAM permissions</a> と <a href="https://docs.cloud.google.com/storage/docs/access-control/iam-roles" target="_blank" rel="noopener noreferrer">IAM roles for Cloud Storage</a> を参照してください。</p>
 
-    <h2>手順 4. HMAC キーを作る</h2>
+    <h2 id="keys">手順 4. キーを作る (HMAC キーか JSON キーのどちらか 1 つ)</h2>
+    <p>Obaket はどちらのキーでも同じことができます。<strong>作るのはどちらか 1 つだけ</strong>で、両方は要りません。迷ったら HMAC キーを選んでください (文字列を 2 つ写すだけで、ファイルを扱いません)。組織のポリシーで片方が禁止されているときは、もう片方を使います。</p>
+    <table>
+      <tr><th></th><th>HMAC キー</th><th>JSON キー</th></tr>
+      <tr><td>作る場所</td><td>Cloud Storage › 設定 ›「相互運用性」タブ</td><td>IAM と管理 › サービス アカウント ›「キー」タブ</td></tr>
+      <tr><td>Obaket に入れるもの</td><td>アクセスキーとシークレット (2 つの文字列)</td><td>ダウンロードした JSON のファイル</td></tr>
+      <tr><td>禁止する組織のポリシー</td><td><code>storage.restrictAuthTypes</code></td><td><code>iam.disableServiceAccountKeyCreation</code> (新しい組織では初めから有効なことがあります)</td></tr>
+    </table>
+    <p>下のタブで、作るキーを選んでください。選んだキーの手順が、このあとの手順 5・キーの入れ替えにも表示されます。</p>
+    <div class="auth-tabs"><label for="auth-hmac" class="tab-hmac">HMAC キー</label><label for="auth-json" class="tab-json">JSON キー</label></div>
+    <div class="auth-panel only-json">
+    <ol>
+      <li><a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener noreferrer">IAM と管理 › サービス アカウント</a> を開き、手順 2 のサービスアカウントのメールアドレスを押します。</li>
+      <li><strong>キー</strong> タブを開き、<strong>キーを追加</strong> › <strong>新しい鍵を作成</strong> を押します。</li>
+      <li>キーのタイプで <strong>JSON</strong> を選び、<strong>作成</strong> を押します。JSON キーのファイル (拡張子 <code>.json</code>) が Mac にダウンロードされます。</li>
+    </ol>
+    <p>ファイルをダウンロードできるのはこのときだけで、Google Cloud から取り直せません。なくしたら新しいキーを作ってください。Google の <a href="https://docs.cloud.google.com/iam/docs/keys-create-delete" target="_blank" rel="noopener noreferrer">Create and delete service account keys</a> を参照してください。</p>
+    <div class="highlight">
+      <p><strong>JSON キーのファイルはパスワードと同じです。</strong>Obaket に読み込んだ後は、ダウンロードのフォルダに置いたままにせず、消すか安全な場所へ移してください。チャット・issue・スクリーンショットにも載せないでください。「API とサービス › 認証情報」で作る OAuth クライアントの JSON は別のファイルで、Obaket では使えません。</p>
+    </div>
+    </div>
+    <div class="auth-panel only-hmac">
     <ol>
       <li><a href="https://console.cloud.google.com/storage/settings" target="_blank" rel="noopener noreferrer">Cloud Storage › 設定</a> を開き、<strong>相互運用性</strong> タブを選びます。</li>
       <li><strong>サービス アカウント HMAC</strong> の下の <strong>サービス アカウント用にキーを作成</strong> を押します。
@@ -178,10 +231,13 @@
     </ol>
     <p>作ったキーが使えるようになるまで最大 1 分ほどかかります。Google の <a href="https://docs.cloud.google.com/storage/docs/authentication/managing-hmackeys" target="_blank" rel="noopener noreferrer">Manage HMAC keys for service accounts</a> を参照してください。</p>
     <div class="highlight">
-      <p><strong>JSON のキーファイルではなく HMAC キーを使ってください。</strong>サービスアカウントのページの「Keys」で作る JSON のキーファイルは別の種類のキーで、Obaket はまだ受け付けません。シークレットはチャット・issue・スクリーンショットに載せないでください。</p>
+      <p>シークレットはチャット・issue・スクリーンショットに載せないでください。</p>
+    </div>
     </div>
 
     <h2 id="connect">手順 5. Obaket で接続する</h2>
+    <div class="auth-tabs"><label for="auth-hmac" class="tab-hmac">HMAC キー</label><label for="auth-json" class="tab-json">JSON キー</label></div>
+    <div class="auth-panel">
     <ol>
       <li>Obaket のサイドバーの <strong>+</strong> (接続を追加) ボタンを押します。</li>
       <li>「接続するストレージサービスを選択してください。」で <strong>Google Cloud Storage</strong> を選び、<strong>次へ</strong> を押します。
@@ -190,17 +246,19 @@
           <figcaption>「オブジェクトストレージ」の Google Cloud Storage を選びます。</figcaption>
         </figure>
       </li>
-      <li><strong>接続名</strong>を確かめ、<strong>バケット</strong>に bucket の名前、<strong>アクセスキー</strong>と<strong>シークレット</strong>に手順 4 で控えた値を入れます。endpoint と region の欄はありません。接続先は常に <code>storage.googleapis.com</code> です。
+      <li class="only-hmac"><strong>接続名</strong>を確かめ、<strong>バケット</strong>に bucket の名前を入れます。<strong>認証</strong>で <strong>HMAC キー</strong> を選び、<strong>アクセスキー</strong>と<strong>シークレット</strong>に手順 4 で控えた値を入れます。endpoint と region の欄はありません。接続先は常に <code>storage.googleapis.com</code> です。
         <figure>
           <img src="10-gcs-form.webp" width="2200" height="1440" alt="Obaket の Google Cloud Storage の接続のフォーム。接続名・バケット・アクセスキー・シークレットの欄がある">
           <figcaption>バケット・アクセスキー・シークレットを入れます。</figcaption>
         </figure>
       </li>
+      <li class="only-json"><strong>接続名</strong>を確かめ、<strong>バケット</strong>に bucket の名前を入れます。<strong>認証</strong>で <strong>JSON キー</strong> を選び、<strong>JSON キーのファイルを選択…</strong> で手順 4 でダウンロードしたファイルを選びます。ファイルの中身を貼り付けるなら、<strong>JSON キーを貼り付け…</strong> を押して中身を貼り付け、<strong>貼り付けた鍵を使う</strong> を押します。読み込むと、サービスアカウントのメールアドレスが表示されます。endpoint と region の欄はありません。</li>
       <li><strong>テスト</strong>で接続を確かめ、<strong>保存</strong>を押します。サイドバーに接続が出るので、選ぶと bucket の中を見られます。</li>
     </ol>
+    </div>
 
     <div class="highlight">
-      <p><strong>ファイルは Mac と Google Cloud の間だけでやりとりします。</strong>Obaket は Cloud Storage と直接通信し、独自のサーバーを持ちません。シークレットは Mac の macOS キーチェーンに保存します。詳しくは<a href="/obaket/privacy.html">プライバシーポリシー</a>を参照してください。</p>
+      <p><strong>ファイルは Mac と Google Cloud の間だけでやりとりします。</strong>Obaket は Google と直接通信し、独自のサーバーを持ちません。JSON キーのときは、キーで Google から 1 時間ほど有効なアクセストークンを受け取り、それで Cloud Storage に接続します。シークレットと JSON キーは Mac の macOS キーチェーンに保存します。詳しくは<a href="/obaket/privacy.html">プライバシーポリシー</a>を参照してください。</p>
     </div>
 
     <h2>知っておいてほしいこと</h2>
@@ -208,12 +266,22 @@
     <p>新しい bucket は、設定を変えなければ削除・置き換えた object を 7 日間残します (<a href="https://docs.cloud.google.com/storage/docs/soft-delete" target="_blank" rel="noopener noreferrer">soft delete</a>)。<a href="https://docs.cloud.google.com/storage/docs/object-versioning" target="_blank" rel="noopener noreferrer">Object Versioning</a> を有効にした bucket は古いバージョンを残します。残ったものにも Google Cloud の料金がかかります。Obaket はこれらを消さないので、要らなければ console で bucket の設定を変えてください。</p>
     <h3>保護されたファイルは削除も置き換えもできない</h3>
     <p>bucket に<a href="https://docs.cloud.google.com/storage/docs/bucket-lock" target="_blank" rel="noopener noreferrer">保持ポリシー</a>がある、または object に <a href="https://docs.cloud.google.com/storage/docs/object-holds" target="_blank" rel="noopener noreferrer">hold</a> が付いていると、保持期間が過ぎるか hold が外れるまで Google Cloud は削除を断ります。Obaket は権限のエラーとして表示します。</p>
-    <h3>組織のポリシーで HMAC キーを使えないことがある</h3>
-    <p>組織が <code>constraints/storage.restrictAuthTypes</code> で HMAC キーを禁止していると、キーを作れず、既にあるキーも使えなくなります。Google Cloud の管理者に相談してください (<a href="https://docs.cloud.google.com/storage/docs/org-policy-constraints" target="_blank" rel="noopener noreferrer">Organization policy constraints for Cloud Storage</a>)。</p>
+    <h3>組織のポリシーでキーを作れないことがある</h3>
+    <p>組織が <code>constraints/storage.restrictAuthTypes</code> で HMAC キーを禁止していると、HMAC キーを作れず、既にあるキーも使えなくなります (<a href="https://docs.cloud.google.com/storage/docs/org-policy-constraints" target="_blank" rel="noopener noreferrer">Organization policy constraints for Cloud Storage</a>)。<code>iam.disableServiceAccountKeyCreation</code> が有効だと、JSON キーを作れません (<a href="https://docs.cloud.google.com/iam/docs/keys-create-delete" target="_blank" rel="noopener noreferrer">Create and delete service account keys</a>)。片方だけが禁止されているなら、もう片方のキーを使ってください。どちらも禁止されているなら、Google Cloud の管理者に相談してください。</p>
     <h3>とても大きいファイルの移動</h3>
     <p>5 GiB を超えるファイルの移動・名前の変更は、Google の側で 1 回のコピーとして行います。Google Cloud は 2.5 GiB を超えるコピーが 30 秒を超えると止めるので、大きいファイルの移動は失敗することがあります。移動が失敗したときは、元のファイルがそのまま残ります。</p>
 
     <h2>キーを入れ替える</h2>
+    <div class="auth-tabs"><label for="auth-hmac" class="tab-hmac">HMAC キー</label><label for="auth-json" class="tab-json">JSON キー</label></div>
+    <div class="auth-panel only-json">
+    <ol>
+      <li>同じサービスアカウントに新しい JSON キーを作ります (手順 4)。</li>
+      <li>Obaket のサイドバーで接続を右クリックして<strong>編集</strong>を選び、<strong>JSON キーのファイルを選択…</strong> で新しいファイルを選んで<strong>保存</strong>を押します。bucket の中を見られることを確かめます。</li>
+      <li>console のサービスアカウントの <strong>キー</strong> タブで、古いキーを削除します。削除したキーは元に戻せません。</li>
+    </ol>
+    <p>1 つのサービスアカウントに作れるキーは 10 個までです。</p>
+    </div>
+    <div class="auth-panel only-hmac">
     <ol>
       <li>同じサービスアカウントに新しい HMAC キーを作ります (手順 4)。</li>
       <li>Obaket のサイドバーで接続を右クリックして<strong>編集</strong>を選び、新しい<strong>アクセスキー</strong>と<strong>シークレット</strong>を入れて<strong>保存</strong>を押します。bucket の中を見られることを確かめます。</li>
@@ -226,17 +294,18 @@
       <li>3 分以上待ってから、古いキーの右のごみ箱のアイコンで削除します。削除できるのは無効にしたキーだけで、削除したキーは元に戻せません。</li>
     </ol>
     <p>1 つのサービスアカウントで使えるキーの数には上限があります (console には 5 つまでと出ます)。</p>
+    </div>
 
     <h2>うまくいかないとき</h2>
     <h3>テストがアクセスのエラーで失敗する</h3>
     <ul>
-      <li>入れたのが HMAC キーか (アクセスキーは <code>GOOG1</code> で始まります)、JSON のキーファイルの値ではないかを確かめてください。</li>
-      <li>相互運用性タブでキーのステータスが <strong>有効</strong> かを確かめてください。作ったばかりのキーは使えるまで最大 1 分ほどかかります。</li>
       <li>サービスアカウントにこの bucket の <strong>Storage オブジェクト ユーザー</strong> を付けたか (手順 3)、bucket の名前が合っているかを確かめてください。</li>
-      <li>組織が HMAC キーを禁止していると (上記)、キーは使えません。</li>
+      <li>HMAC キー: 認証で <strong>HMAC キー</strong> を選んだか、アクセスキーが <code>GOOG1</code> で始まるかを確かめてください。相互運用性タブでキーのステータスが <strong>有効</strong> かも確かめてください。作ったばかりのキーは使えるまで最大 1 分ほどかかります。</li>
+      <li>JSON キー: 選んだのがサービスアカウントの JSON キーのファイルか (OAuth クライアントの JSON ではないか) を確かめてください。キー タブで削除したキーは使えません。</li>
+      <li>組織がそのキーの種類を禁止していると (上記)、キーは使えません。</li>
     </ul>
     <h3>接続を消す</h3>
-    <p>サイドバーで接続を右クリックして<strong>削除</strong>を選びます。Mac に保存したシークレットが消えます。HMAC キー自体は Google Cloud で有効なままなので、要らなければ console で無効にしてから削除してください。</p>
+    <p>サイドバーで接続を右クリックして<strong>削除</strong>を選びます。Mac に保存したシークレット・JSON キーが消えます。キー自体は Google Cloud で有効なままなので、要らなければ console で削除してください (HMAC キーは無効にしてから削除します)。</p>
 
     <h2>お問い合わせ</h2>
     <p><a href="mailto:support@jiikko.com">support@jiikko.com</a> へのメールか、<a href="https://github.com/jiikko/product-feedback" target="_blank" rel="noopener noreferrer">GitHub</a> でお知らせください。</p>
