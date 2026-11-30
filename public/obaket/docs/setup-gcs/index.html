@@ -24,6 +24,7 @@
       --card: rgba(255, 255, 255, 0.06);
       --border: rgba(255, 122, 26, 0.24);
       --brand: #ff6a00;
+      --tab-mark: #ff6a00;
     }
     @media (prefers-color-scheme: light) {
       :root {
@@ -32,6 +33,7 @@
         --muted: rgba(43, 23, 8, 0.72);
         --card: rgba(255, 255, 255, 0.78);
         --border: rgba(214, 97, 0, 0.3);
+        --tab-mark: #c74d00;
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -109,7 +111,7 @@
       font-weight: 600;
       background: var(--bg);
       border-color: var(--border);
-      box-shadow: inset 0 3px 0 var(--brand);
+      box-shadow: inset 0 3px 0 var(--tab-mark);
     }
     #auth-hmac:focus-visible ~ .container .tab-hmac,
     #auth-json:focus-visible ~ .container .tab-json { outline: 2px solid var(--fg); outline-offset: -2px; }
@@ -171,12 +173,12 @@
       <tr><td></td><th scope="col">HMAC key</th><th scope="col">JSON key</th></tr>
       <tr><th scope="row">Where you create it</th><td>Cloud Storage › Settings › Interoperability tab</td><td>IAM &amp; Admin › Service accounts › Keys tab</td></tr>
       <tr><th scope="row">What you enter in Obaket</th><td>An Access key and a Secret (two strings)</td><td>The downloaded JSON file</td></tr>
-      <tr><th scope="row">Organization policies that block creating it</th><td><code>storage.restrictAuthTypes</code>, <code>iam.disableServiceAccountKeyCreation</code></td><td><code>iam.disableServiceAccountKeyCreation</code></td></tr>
+      <tr><th scope="row">Organization policies that block creating it</th><td><code>storage.restrictAuthTypes</code>, <code>iam.disableServiceAccountKeyCreation</code>, <code>iam.managed.disableServiceAccountKeyCreation</code></td><td><code>iam.disableServiceAccountKeyCreation</code>, <code>iam.managed.disableServiceAccountKeyCreation</code></td></tr>
     </table>
     <p>Choose your key in the tabs below. The steps for that key are also shown in Step 5 and in key rotation.</p>
     <div class="auth-tabs"><label for="auth-hmac" class="tab-hmac">HMAC key</label><label for="auth-json" class="tab-json">JSON key</label></div>
     <div class="auth-panel only-json">
-    <p>JSON keys work in versions of Obaket that show <strong>JSON key</strong> under <strong>Authentication</strong> in the connection form. If you do not see it, update Obaket from the Mac App Store.</p>
+    <p>JSON keys work in versions of Obaket that show <strong>JSON key</strong> under <strong>Authentication</strong> in the connection form. If you do not see it, your Obaket cannot use JSON keys; use an HMAC key.</p>
     <ol>
       <li>Open <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener noreferrer">IAM &amp; Admin › Service accounts</a> and click the email address of the service account from Step 2.</li>
       <li>Open the <strong>Keys</strong> tab and click <strong>Add key</strong> › <strong>Create new key</strong>.</li>
@@ -224,8 +226,8 @@
     <p>If the bucket has a <a href="https://docs.cloud.google.com/storage/docs/bucket-lock" target="_blank" rel="noopener noreferrer">retention policy</a> or an object has a <a href="https://docs.cloud.google.com/storage/docs/object-holds" target="_blank" rel="noopener noreferrer">hold</a>, Google Cloud refuses to delete it until the retention period ends or the hold is removed. Obaket shows this as a permission error.</p>
     <h3>Organization policies can block keys</h3>
     <ul>
-      <li>If <code>iam.disableServiceAccountKeyCreation</code> (or <code>iam.managed.disableServiceAccountKeyCreation</code>) is enforced, you cannot create new JSON keys or HMAC keys for service accounts. Organizations created on or after May 3, 2024 have <code>iam.disableServiceAccountKeyCreation</code> enforced by default, and it applies to project owners too (<a href="https://docs.cloud.google.com/organization-policy/restrict-service-accounts" target="_blank" rel="noopener noreferrer">Restricting service account usage</a>). It does not apply to personal projects that are not in an organization.</li>
-      <li>If <code>constraints/storage.restrictAuthTypes</code> blocks HMAC keys, you cannot create HMAC keys, and existing HMAC keys stop working (<a href="https://docs.cloud.google.com/storage/docs/org-policy-constraints" target="_blank" rel="noopener noreferrer">Organization policy constraints for Cloud Storage</a>). Use a JSON key instead.</li>
+      <li>If either <code>iam.disableServiceAccountKeyCreation</code> or <code>iam.managed.disableServiceAccountKeyCreation</code> is enforced, you cannot create new JSON keys or HMAC keys for service accounts (keys you already have keep working). In organizations created on or after May 3, 2024, creating keys is blocked by default, and this applies to project owners too (<a href="https://docs.cloud.google.com/organization-policy/restrict-service-accounts" target="_blank" rel="noopener noreferrer">Restricting service account usage</a>). It does not apply to personal projects that are not in an organization.</li>
+      <li>If <code>constraints/storage.restrictAuthTypes</code> blocks HMAC keys, you cannot create HMAC keys, and existing HMAC keys stop working (<a href="https://docs.cloud.google.com/storage/docs/org-policy-constraints" target="_blank" rel="noopener noreferrer">Organization policy constraints for Cloud Storage</a>). Use a JSON key instead, if you already have one or the policies above let you create one.</li>
     </ul>
     <p>If you cannot create either key, ask your Google Cloud administrator.</p>
     <h3>Very large moves</h3>
@@ -235,10 +237,11 @@
     <div class="auth-tabs"><label for="auth-hmac" class="tab-hmac">HMAC key</label><label for="auth-json" class="tab-json">JSON key</label></div>
     <div class="auth-panel only-json">
     <ol>
-      <li>Create a new JSON key for the same service account (Step 4). Note the new key’s ID shown on the service account’s <strong>Keys</strong> tab.</li>
-      <li>In Obaket, right-click the connection in the sidebar, choose <strong>Edit</strong>, click <strong>Choose JSON Key File…</strong>, and choose the new file. Check that the <code>private_key_id</code> shown starts with the new key’s ID.</li>
+      <li>On the service account’s <strong>Keys</strong> tab, note the ID of the current key. This is the old key.</li>
+      <li>Create a new JSON key for the same service account (Step 4). The key that appears on the <strong>Keys</strong> tab is the new key.</li>
+      <li>In Obaket, right-click the connection in the sidebar, choose <strong>Edit</strong>, click <strong>Choose JSON Key File…</strong>, and choose the new file. Check that the 8 characters of <code>private_key_id</code> shown match the first 8 characters of the new key’s ID.</li>
       <li>Click <strong>Test</strong>, then <strong>Save</strong>, and check that you can browse the bucket.</li>
-      <li>After checking that nothing else uses the old key, delete it on the <strong>Keys</strong> tab. A deleted key cannot be recovered.</li>
+      <li>After checking that nothing else uses the old key, delete the key with the ID you noted on the <strong>Keys</strong> tab. A deleted key cannot be recovered. Access tokens already issued with the old key keep working until they expire (about an hour).</li>
     </ol>
     <p>A service account can have up to 10 keys.</p>
     </div>
@@ -247,7 +250,7 @@
       <li>In the console, on the <strong>Interoperability</strong> tab, open the service account under <strong>Access keys for service accounts</strong>, click <strong>Create key</strong>, and copy the new Access key and Secret (Step 4).</li>
       <li>In Obaket, right-click the connection in the sidebar, choose <strong>Edit</strong>, enter the new <strong>Access key</strong> and <strong>Secret</strong>, and click <strong>Save</strong>. Check that you can browse the bucket.</li>
       <li>In the console, on the <strong>Interoperability</strong> tab, click the service account under <strong>Access keys for service accounts</strong>, and change the old key to <strong>Inactive</strong>.</li>
-      <li>Wait at least 3 minutes, then delete the old key. A key must be inactive before you can delete it, and a deleted key cannot be recovered.</li>
+      <li>Wait at least 3 minutes, then delete the old key with the trash icon and follow the confirmation. A key must be inactive before you can delete it, and a deleted key cannot be recovered.</li>
     </ol>
     <p>Google’s documentation allows up to 10 HMAC keys per service account (when the screenshots in the Japanese guide were taken, the console said up to 5).</p>
     </div>
@@ -257,9 +260,9 @@
     <ul>
       <li>Check that the service account has <strong>Storage Object User</strong> on this bucket (Step 3), and that the bucket name is spelled correctly.</li>
       <li>HMAC key: check that you selected <strong>HMAC key</strong> under Authentication and that the Access key starts with <code>GOOG1</code>. Also check that the key is <strong>Active</strong> on the Interoperability tab. A key you just created can take up to a minute to work.</li>
-      <li>JSON key: check that you chose the service account’s JSON key file, not an OAuth client JSON file. A key deleted on the Keys tab no longer works.</li>
+      <li>JSON key: check that you chose the service account’s JSON key file, not an OAuth client JSON file. A key deleted on the Keys tab can no longer get new access tokens.</li>
       <li>Right after you create a key or grant the role in Step 3, the change can take a few minutes to apply. Wait a few minutes and click <strong>Test</strong> again.</li>
-      <li>If your organization blocks that kind of key (see above), the key cannot be used.</li>
+      <li>If <code>storage.restrictAuthTypes</code> blocks HMAC keys (see above), even an existing HMAC key cannot connect.</li>
     </ul>
     <h3>Remove the connection</h3>
     <p>Right-click the connection in the sidebar, choose <strong>Delete</strong>, and click <strong>Delete Connection</strong> to confirm. A secret or JSON key that only this connection used is removed from the Keychain on your Mac. The key itself still works in Google Cloud; delete it in the console if you no longer need it (deactivate an HMAC key before deleting it).</p>
