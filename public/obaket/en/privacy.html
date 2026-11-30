@@ -69,12 +69,12 @@
 <body>
   <div class="container">
     <h1>Privacy Policy</h1>
-    <p class="last-updated">Last updated: November 21, 2026</p>
+    <p class="last-updated">Last updated: November 30, 2026</p>
 
     <!-- Google Drive general availability is pending (hidden from the new-connection
          picker, see issues/epic/google-drive/production-readiness.md). Restore this
          comment-out when it ships. -->
-    <p>Obaket (the “App”) is a client for browsing and transferring cloud storage — such as Amazon S3, Cloudflare R2, Dropbox, Box, pCloud<!--, Google Drive-->, and PikPak (WebDAV) — and SFTP, FTP, SMB, and WebDAV servers from a single macOS app. This policy explains what information the App handles and how it is protected.</p>
+    <p>Obaket (the “App”) is a client for browsing and transferring cloud storage — such as Amazon S3, Cloudflare R2, Google Cloud Storage, Dropbox, Box, pCloud<!--, Google Drive-->, and PikPak (WebDAV) — and SFTP, FTP, SMB, and WebDAV servers from a single macOS app. This policy explains what information the App handles and how it is protected.</p>
 
     <div class="highlight">
       <p><strong>Your data never reaches the developer</strong></p>
@@ -85,7 +85,7 @@
 
     <h3>1.1 Credentials (connection credentials)</h3>
     <ul>
-      <li>Credentials used to connect to cloud storage — such as access keys / secret keys, OAuth tokens, and server usernames and passwords — are <strong>stored only in the macOS Keychain on your Mac</strong>.</li>
+      <li>Credentials used to connect to cloud storage — such as access keys / secret keys, Google Cloud Storage service account JSON keys (private keys), OAuth tokens, and server usernames and passwords — are <strong>stored only in the macOS Keychain on your Mac</strong>.</li>
       <li>These credentials are never sent to the developer or any other third party. They are used solely to connect to your cloud services.</li>
       <li>If you use the export feature, the exported file (or the clipboard) contains your credentials unencrypted. Keep anything you export safe.</li>
     </ul>
@@ -138,8 +138,8 @@
     <h2>2. Communication Destinations</h2>
     <p>The App communicates only with the following destinations:</p>
     <ul>
-      <li><strong>The cloud storage and servers you configure</strong> (such as Amazon S3 / Cloudflare R2 / Dropbox / Box / pCloud /<!-- Google Drive / --> PikPak WebDAV, and the SFTP, FTP, SMB, and WebDAV servers you specify). Encryption depends on the connection type: cloud services and HTTPS WebDAV use HTTPS, SFTP uses SSH, and FTPS uses TLS. The App asks you to confirm before connecting with unencrypted FTP, and uses HTTP WebDAV only when you specify an <code>http://</code> address.</li>
-      <li><strong>The API, authentication, and file delivery hosts of the services you choose.</strong> For Dropbox: Dropbox’s authentication servers and <code>api.dropboxapi.com</code> / <code>content.dropboxapi.com</code>. For Box: <code>account.box.com</code> / <code>api.box.com</code> / <code>upload.box.com</code>, and the hosts Box uses to deliver files and thumbnails, such as <code>*.boxcloud.com</code> / <code>*.boxcdn.net</code>. For pCloud: <code>my.pcloud.com</code> for sign-in, the regional API at <code>api.pcloud.com</code> (United States) / <code>eapi.pcloud.com</code> (EU), and the <code>*.pcloud.com</code> hosts pCloud uses to deliver files and thumbnails. For Internet Archive: <code>archive.org</code> and its download servers. Authentication always uses your own account.</li>
+      <li><strong>The cloud storage and servers you configure</strong> (such as Amazon S3 / Cloudflare R2 / Google Cloud Storage / Dropbox / Box / pCloud /<!-- Google Drive / --> PikPak WebDAV, and the SFTP, FTP, SMB, and WebDAV servers you specify). Encryption depends on the connection type: cloud services and HTTPS WebDAV use HTTPS, SFTP uses SSH, and FTPS uses TLS. The App asks you to confirm before connecting with unencrypted FTP, and uses HTTP WebDAV only when you specify an <code>http://</code> address.</li>
+      <li><strong>The API, authentication, and file delivery hosts of the services you choose.</strong> For Dropbox: Dropbox’s authentication servers and <code>api.dropboxapi.com</code> / <code>content.dropboxapi.com</code>. For Box: <code>account.box.com</code> / <code>api.box.com</code> / <code>upload.box.com</code>, and the hosts Box uses to deliver files and thumbnails, such as <code>*.boxcloud.com</code> / <code>*.boxcdn.net</code>. For pCloud: <code>my.pcloud.com</code> for sign-in, the regional API at <code>api.pcloud.com</code> (United States) / <code>eapi.pcloud.com</code> (EU), and the <code>*.pcloud.com</code> hosts pCloud uses to deliver files and thumbnails. For Google Cloud Storage: <code>storage.googleapis.com</code> (and <code>oauth2.googleapis.com</code> to obtain access tokens when you connect with a service account JSON key). For Internet Archive: <code>archive.org</code> and its download servers. Authentication always uses your own account.</li>
       <li><strong>Discovery of SMB servers on your local network.</strong> When you create an SMB connection, the App uses Bonjour (local network discovery) to suggest servers.</li>
       <!-- <li>When you use Google Drive, authentication is performed with Google’s authentication servers (<code>accounts.google.com</code> / <code>oauth2.googleapis.com</code>) and the Google Drive API (<code>www.googleapis.com</code>) via OAuth using your own account.</li> -->
     </ul>
@@ -172,7 +172,7 @@
     <p>Your files in cloud storage are not deleted when you delete the App. Exported connection files and downloaded files also remain under your control.</p>
 
     <h2>6. About Third-Party Services</h2>
-    <p>The App connects to external cloud storage services that you have contracted with yourself. The App is an independent third-party client and is not affiliated with, sponsored by, or endorsed by Amazon Web Services, Cloudflare, Dropbox, Box, pCloud<!--, Google-->, or PikPak. Amazon S3, Cloudflare R2, Dropbox, Box, pCloud<!--, Google Drive-->, and PikPak are trademarks of their respective owners. For how each service handles your data, please review that service’s own privacy policy<!-- (for Google, see the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>)-->.</p>
+    <p>The App connects to external cloud storage services that you have contracted with yourself. The App is an independent third-party client and is not affiliated with, sponsored by, or endorsed by Amazon Web Services, Cloudflare, Google, Dropbox, Box, pCloud<!--, Google-->, or PikPak. Amazon S3, Cloudflare R2, Google Cloud Storage, Dropbox, Box, pCloud<!--, Google Drive-->, and PikPak are trademarks of their respective owners. For how each service handles your data, please review that service’s own privacy policy<!-- (for Google, see the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>)-->.</p>
 
     <h2>7. Children’s Privacy</h2>
     <p>The App is not intended for children under the age of 13. The App does not collect personal information for the developer.</p>
