@@ -8,7 +8,7 @@
   Personal mode は https://support.google.com/cloud/answer/15544987 の「Quick setup for personal use」と
   https://support.google.com/cloud/answer/15549945 の User Type › Personal。
   実際の Google アカウントでこの手順を通しては確かめていない (obaket issue 1664 の方針 1)。
-  画像は Obaket の画面だけで、英語の画面を日本語のページでも使う (2026-12-04 のユーザー決定)。接続した後の画面と Google Cloud Console の画像は無い。
+  画像は Obaket の画面だけで、英語の画面を日本語のページでも使う (2026-12-04 のユーザー決定)。接続した後の画面と Google Cloud Console の画像は無い (Console の画像は TODO(console-screenshot) の箇所に入れる)。
 -->
 <html lang="en">
 <head>
@@ -118,6 +118,11 @@
       <li>Agree to the Terms of Service, then click <strong>Continue</strong>.</li>
       <li>In the <strong>OAuth client created</strong> dialog, click <strong>Download JSON</strong> and keep the file (its name starts with <code>client_secret_</code>). After you close this dialog, Google does not show the full client secret again.</li>
     </ol>
+    <!-- TODO(console-screenshot): 手順 1 の Google Cloud Console の画像 (作成のページ・「OAuth client created」のダイアログ) を入れる。
+         個人の Google アカウント (Workspace でない) で撮る。ヘッダーのアカウントのアイコン・メールアドレス・project ID・client ID・client secret はマスクする。
+         英語の画面で撮り、日本語のページも同じ画像を使う。webp にしてこの dir に置く。obaket issue 1664 の「残り」。
+         2026-12-04 に Workspace の組織のアカウントで開いた作成のページは、Select Project・Project name・Billing account (必須)・Organization・
+         Parent resource の欄と Create のボタンで、Application type の欄は無かった。個人のアカウントで開いて、上の手順の文と合っているかも確かめる。 -->
 
     <h2>Step 2. Turn on the Google Drive API</h2>
     <p>Obaket uses the Google Drive API. A new project may have it turned off.</p>
@@ -126,6 +131,7 @@
       <li>Check that the project selected at the top of the page is the one from step 1.</li>
       <li>Click <strong>Enable</strong>. It can take a few minutes before the change takes effect. If the button says <strong>Manage</strong> instead, the API is already on.</li>
     </ol>
+    <!-- TODO(console-screenshot): 手順 2 の Google Drive API のページ (Enable のボタン) の画像を入れる。マスクと置き場は手順 1 の TODO と同じ。 -->
 
     <h2>Step 3. Connect in Obaket</h2>
     <ol>

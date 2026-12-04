@@ -114,6 +114,11 @@
       <li>利用規約 (Terms of Service) に同意し、<strong>Continue</strong> を押します。</li>
       <li><strong>OAuth client created</strong> のダイアログで <strong>Download JSON</strong> を押し、ファイルを保存します (名前は <code>client_secret_</code> で始まります)。このダイアログを閉じると、Google はクライアント シークレットの全体をもう表示しません。</li>
     </ol>
+    <!-- TODO(console-screenshot): 手順 1 の Google Cloud Console の画像 (作成のページ・「OAuth client created」のダイアログ) を入れる。
+         個人の Google アカウント (Workspace でない) で撮る。ヘッダーのアカウントのアイコン・メールアドレス・project ID・client ID・client secret はマスクする。
+         英語の画面で撮り、日本語のページも同じ画像を使う。webp にしてこの dir に置く。obaket issue 1664 の「残り」。
+         2026-12-04 に Workspace の組織のアカウントで開いた作成のページは、Select Project・Project name・Billing account (必須)・Organization・
+         Parent resource の欄と Create のボタンで、Application type の欄は無かった。個人のアカウントで開いて、上の手順の文と合っているかも確かめる。 -->
 
     <h2>手順 2. Google Drive API を有効にする</h2>
     <p>Obaket は Google Drive API を使います。新しい project では、この API が無効のことがあります。</p>
@@ -122,6 +127,7 @@
       <li>ページの上部で選ばれている project が、手順 1 の project であることを確かめます。</li>
       <li><strong>Enable</strong> を押します。反映されるまで数分かかることがあります。ボタンが <strong>Manage</strong> なら、既に有効です。</li>
     </ol>
+    <!-- TODO(console-screenshot): 手順 2 の Google Drive API のページ (Enable のボタン) の画像を入れる。マスクと置き場は手順 1 の TODO と同じ。 -->
 
     <h2>手順 3. Obaket で接続する</h2>
     <ol>
