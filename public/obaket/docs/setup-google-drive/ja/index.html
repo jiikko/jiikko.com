@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!--
+  Google Drive の接続ガイドの日本語版 (obaket issue 1664)。英語は ../index.html。中身を変えたら両方を直す。
+  Obaket の画面の文言は Localizable.xcstrings の ja に合わせてある。
+  Google Cloud Console のボタン名は英語の画面のもの (Google の英語の文書から取った)。日本語の Console の名前は確かめていないので、訳さずに英語のまま書いている。
+  出典と、実アカウントで確かめていないことは ../index.html の冒頭のコメントと同じ。
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Drive を接続する | Obaket</title>
+  <meta name="description" content="自分の Google の OAuth クライアントを作り、macOS のクラウドストレージ用ファイラー Obaket に Google Drive を接続する手順。">
+  <link rel="canonical" href="https://jiikko.com/obaket/docs/setup-google-drive/ja/" />
+  <link rel="alternate" hreflang="en" href="https://jiikko.com/obaket/docs/setup-google-drive/" />
+  <link rel="alternate" hreflang="ja" href="https://jiikko.com/obaket/docs/setup-google-drive/ja/" />
+  <style>
+    :root {
+      --bg: #191210;
+      --fg: #faf3ec;
+      --muted: rgba(250, 243, 236, 0.72);
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 122, 26, 0.24);
+      --brand: #ff6a00;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fff6ee;
+        --fg: #2b1708;
+        --muted: rgba(43, 23, 8, 0.72);
+        --card: rgba(255, 255, 255, 0.78);
+        --border: rgba(214, 97, 0, 0.3);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.85;
+      padding: 48px 20px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    .breadcrumb { margin-bottom: 20px; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .last-updated { color: var(--muted); margin-bottom: 36px; }
+    h2 {
+      font-size: 1.2rem;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 1.02rem; margin: 20px 0 8px; }
+    p, li { margin-bottom: 12px; color: var(--muted); }
+    strong { color: var(--fg); }
+    ul, ol { padding-left: 24px; }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92em;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      word-break: break-all;
+    }
+    .highlight {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      margin: 24px 0;
+      border: 1px solid var(--border);
+    }
+    .highlight p:last-child { margin-bottom: 0; }
+    .back { display: inline-block; margin-top: 36px; }
+    figure { margin: 8px 0 24px; }
+    figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <p class="breadcrumb"><a href="/obaket/">Obaket</a> · <a href="../">English</a></p>
+    <h1>Obaket に Google Drive を接続する</h1>
+    <p class="last-updated">最終更新: 2026 年 12 月 4 日</p>
+
+    <p>Obaket は、クラウドストレージを扱う macOS のファイラーです。Google Drive を接続すると、ファイルとフォルダをサムネイル付きで見る・アップロードとダウンロード・作成・名前の変更・移動・コピー・削除を、ほかのクラウドストレージと同じ窓で行えます。</p>
+
+    <p>Google Drive を接続するには、まず Google Cloud Console で自分の <strong>OAuth クライアント</strong>を作り、それを Obaket に渡します。OAuth クライアントは、Google がアクセスを求めるアプリとして表示するものです。自分のアカウント用に作るので使えるのは自分だけで、ファイルは Mac と Google のあいだで直接やりとりされます。</p>
+
+    <h2>始める前に</h2>
+    <ul>
+      <li><strong>macOS 15 以降</strong>の Mac と、「接続を追加」に Google Drive が出るバージョンの <a href="https://apps.apple.com/jp/app/obaket/id6768261740?mt=12" target="_blank" rel="noopener noreferrer">Obaket (Mac App Store)</a>。</li>
+      <li>使いたい Google Drive の Google アカウント。以下の手順は、すべてこの同じアカウントで行います。</li>
+      <li>会社や学校のアカウント (Google Workspace) では、先に管理者に許可してもらう場合があります。<a href="#workspace">Google Workspace のアカウント</a>を見てください。</li>
+    </ul>
+    <p>Google Cloud Console のボタン名は、英語の画面での名前で書いています。日本語の画面では訳された名前で表示されます。</p>
+
+    <h2 id="step1">手順 1. OAuth クライアントを作る</h2>
+    <p>Google の <strong>Personal mode</strong> を使うと、自分用の project と OAuth クライアントを 1 回の操作で作れます。Personal mode のアプリは、作ったアカウントでしか使えません。その代わり Google の審査が要らず、許可が 7 日で切れることもなく、「確認されていないアプリ」の警告も出ません。</p>
+    <ol>
+      <li>Google Cloud Console の <a href="https://console.cloud.google.com/auth/overview/personal" target="_blank" rel="noopener noreferrer">Personal mode の作成ページ</a>を開き、使いたい Google Drive のアカウントでログインします。</li>
+      <li>project を選びます。Personal mode の project がまだ無ければ、続けると新しい project (名前は <code>personal-mode-app</code>) が作られます。既にあれば、それを選ぶか、新しい project を作るかを選べます。</li>
+      <li><strong>Application type</strong> で <strong>Desktop app</strong> を選びます (Obaket の画面では「デスクトップ アプリ」と呼んでいます)。</li>
+      <li><strong>Use this client for an AI-powered agent</strong> にはチェックを付けません。</li>
+      <li>利用規約 (Terms of Service) に同意し、<strong>Continue</strong> を押します。</li>
+      <li><strong>OAuth client created</strong> のダイアログで <strong>Download JSON</strong> を押し、ファイルを保存します (名前は <code>client_secret_</code> で始まります)。このダイアログを閉じると、Google はクライアント シークレットの全体をもう表示しません。</li>
+    </ol>
+
+    <h2>手順 2. Google Drive API を有効にする</h2>
+    <p>Obaket は Google Drive API を使います。新しい project では、この API が無効のことがあります。</p>
+    <ol>
+      <li>Google Cloud Console の <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer">Google Drive API のページ</a>を開きます。</li>
+      <li>ページの上部で選ばれている project が、手順 1 の project であることを確かめます。</li>
+      <li><strong>Enable</strong> を押します。反映されるまで数分かかることがあります。ボタンが <strong>Manage</strong> なら、既に有効です。</li>
+    </ol>
+
+    <h2>手順 3. Obaket で接続する</h2>
+    <ol>
+      <li>Obaket のサイドバーの <strong>+</strong> (接続を追加) ボタンを押します。</li>
+      <li><strong>Google Drive</strong> を選び、<strong>次へ</strong>を押します。</li>
+      <li><strong>OAuth クライアント</strong>の<strong>JSON ファイルを選択…</strong>を押し、手順 1 で保存した JSON ファイルを選びます。読み込んだファイルの名前が表示されます。<br>
+        または、<strong>JSON を貼り付け…</strong>でファイルの中身を貼り付けるか、「または値を入力」の下の<strong>クライアント ID</strong>と<strong>クライアント シークレット</strong>に入力します。</li>
+      <li><strong>接続名</strong>を確かめ、必要なら変えます。</li>
+      <li><strong>Google Drive に接続</strong>を押します。ブラウザで Google のログインのページが開きます。手順 1 と同じ Google アカウントでログインし、アクセスを許可します。Obaket は、アプリで頼まれた操作をするために、Google Drive のファイルの表示・編集・作成・削除の許可を求めます。ブラウザが Obaket を開くかを聞いてきたら、許可します。</li>
+      <li>ブラウザから Obaket に戻り、「Google Drive アカウントを接続しました」と表示されます。<strong>保存</strong>を押すと、接続がサイドバーに出ます。</li>
+    </ol>
+
+    <div class="highlight">
+      <p><strong>ファイルは Mac と Google のあいだだけでやりとりされます。</strong>Obaket は Google と直接通信し、自前のサーバーを持ちません。ログインはブラウザの Google のページで行うので、Obaket が Google のパスワードを見ることはありません。Google から受け取った許可のトークンは macOS のキーチェーンに、クライアント ID とクライアント シークレットは接続の設定と一緒に、どちらも Mac の中に保存します。詳しくは<a href="/obaket/privacy.html">プライバシーポリシー</a>を見てください。</p>
+    </div>
+
+    <h2>接続の OAuth クライアントを変える</h2>
+    <p>Google の許可は、許可を出したときの OAuth クライアントでしか使えません。新しい OAuth クライアントを作ったとき (JSON ファイルをなくした・前のクライアントを消した など) は、それで接続し直します。</p>
+    <ol>
+      <li>新しい OAuth クライアントを作ります。<a href="#step1">手順 1</a> をもう一度行い、今の Personal mode の project を選んで (新しい project でもかまいません)、新しい JSON ファイルを保存します。</li>
+      <li>Obaket のサイドバーで接続を右クリックし、<strong>編集</strong>を選びます。</li>
+      <li><strong>JSON ファイルを選択…</strong>で新しいファイルを選びます。Google アカウントを接続し直すように表示されます。</li>
+      <li><strong>Google Drive を再接続</strong>を押してログインし、<strong>保存</strong>を押します。</li>
+    </ol>
+    <p>以前のバージョンの Obaket で作った接続は、自分の OAuth クライアントが無いまま使えます。接続し直すときは、自分の OAuth クライアントが要ります。</p>
+
+    <h2 id="workspace">Google Workspace のアカウント</h2>
+    <p>会社や学校の Google アカウントでは、Google Drive にアクセスできるアプリを管理者が決めています。Drive のすべてのファイルへのアクセスは、Personal mode でも、管理者に許可してもらう場合があります。ログインが止められたら、管理者に相談してください。設定は <a href="https://support.google.com/a/answer/7281227?hl=ja" target="_blank" rel="noopener noreferrer">Google Workspace の管理者向けヘルプ</a>で説明されています。</p>
+
+    <h2>うまくいかないとき</h2>
+    <h3>Google に「client_user_mismatch」と表示される</h3>
+    <p>Personal mode のアプリを作ったアカウントと違う Google アカウントでログインしています。作ったアカウントでログインするか、別のアカウントで Google Cloud Console にログインし直して手順 1 からやり直します。</p>
+    <h3>Obaket が「ウェブ アプリケーション」の JSON だと表示する</h3>
+    <p>OAuth クライアントの種類が違います。<strong>Desktop app</strong> の OAuth クライアントを作り、その JSON ファイルを使ってください。</p>
+    <h3>接続した直後に失敗する</h3>
+    <p>同じ project の Google Drive API が有効かを確かめてください (手順 2)。有効にした直後なら、数分待ってからやり直してください。</p>
+    <h3>ブラウザから Obaket に戻らない</h3>
+    <p>ブラウザが Obaket を開くかを聞いてきたら、許可します。Google のページを閉じた・何も起きないときは、シートの<strong>キャンセル</strong>を押してやり直してください。</p>
+    <h3>接続を消す</h3>
+    <p>サイドバーで接続を右クリックし、<strong>削除</strong>を選びます。保存したトークンと OAuth クライアントが Mac から消えます。Google 側の許可も取り消すには、Google アカウントの<a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">サードパーティ製のアプリとサービス</a>から外してください。OAuth クライアントが要らなくなったら、Google Cloud Console でクライアントか project ごと消せます。</p>
+
+    <h2>お問い合わせ</h2>
+    <p><a href="mailto:support@jiikko.com">support@jiikko.com</a> へのメールか、<a href="https://github.com/jiikko/product-feedback" target="_blank" rel="noopener noreferrer">GitHub</a> でお知らせください。</p>
+    <p>Obaket は独立したアプリで、Google LLC とは提携・承認・後援の関係にありません。Google Drive と Google Cloud は Google LLC の商標です。</p>
+
+    <a class="back" href="/obaket/">← Obaket に戻る</a>
+  </div>
+</body>
+</html>
