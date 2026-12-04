@@ -3,7 +3,7 @@
   Google Drive の接続ガイドの日本語版 (obaket issue 1664)。英語は ../index.html。中身を変えたら両方を直す。
   Obaket の画面の文言は Localizable.xcstrings の ja に合わせてある。
   Google Cloud Console のボタン名は英語の画面のもの (Google の英語の文書から取った)。日本語の Console の名前は確かめていないので、訳さずに英語のまま書いている。
-  出典と、実アカウントで確かめていないことは ../index.html の冒頭のコメントと同じ。
+  出典と、実アカウントで確かめていないこと、画像の扱いは ../index.html の冒頭のコメントと同じ。
 -->
 <html lang="ja">
 <head>
@@ -126,9 +126,19 @@
     <h2>手順 3. Obaket で接続する</h2>
     <ol>
       <li>Obaket のサイドバーの <strong>+</strong> (接続を追加) ボタンを押します。</li>
-      <li><strong>Google Drive</strong> を選び、<strong>次へ</strong>を押します。</li>
+      <li><strong>Google Drive</strong> を選び、<strong>次へ</strong>を押します。
+        <figure>
+          <img src="../choose-google-drive.webp" width="2200" height="1440" alt="The Add Connection sheet in Obaket listing Google Drive among the cloud services">
+          <figcaption>「接続を追加」で Google Drive を選びます (画像は英語の画面です)。</figcaption>
+        </figure>
+      </li>
       <li><strong>OAuth クライアント</strong>の<strong>JSON ファイルを選択…</strong>を押し、手順 1 で保存した JSON ファイルを選びます。読み込んだファイルの名前が表示されます。<br>
-        または、<strong>JSON を貼り付け…</strong>でファイルの中身を貼り付けるか、「または値を入力」の下の<strong>クライアント ID</strong>と<strong>クライアント シークレット</strong>に入力します。</li>
+        または、<strong>JSON を貼り付け…</strong>でファイルの中身を貼り付けるか、「または値を入力」の下の<strong>クライアント ID</strong>と<strong>クライアント シークレット</strong>に入力します。
+        <figure>
+          <img src="../connect-google-drive.webp" width="2200" height="1440" alt="The Google Drive connection form in Obaket with the OAuth Client section and the Connect Google Drive button">
+          <figcaption>OAuth クライアントを入力してから、Google アカウントを接続します (画像は英語の画面です)。</figcaption>
+        </figure>
+      </li>
       <li><strong>接続名</strong>を確かめ、必要なら変えます。</li>
       <li><strong>Google Drive に接続</strong>を押します。ブラウザで Google のログインのページが開きます。手順 1 と同じ Google アカウントでログインし、アクセスを許可します。Obaket は、アプリで頼まれた操作をするために、Google Drive のファイルの表示・編集・作成・削除の許可を求めます。ブラウザが Obaket を開くかを聞いてきたら、許可します。</li>
       <li>ブラウザから Obaket に戻り、「Google Drive アカウントを接続しました」と表示されます。<strong>保存</strong>を押すと、接続がサイドバーに出ます。</li>

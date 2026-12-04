@@ -7,7 +7,8 @@
   Google Cloud Console の手順は Google の公式の文書 (2026-12-04 に読んだもの) に合わせてある:
   Personal mode は https://support.google.com/cloud/answer/15544987 の「Quick setup for personal use」と
   https://support.google.com/cloud/answer/15549945 の User Type › Personal。
-  実際の Google アカウントでこの手順を通しては確かめていない (obaket issue 1664 の方針 1)。画像も無い。
+  実際の Google アカウントでこの手順を通しては確かめていない (obaket issue 1664 の方針 1)。
+  画像は Obaket の画面だけで、英語の画面を日本語のページでも使う (2026-12-04 のユーザー決定)。接続した後の画面と Google Cloud Console の画像は無い。
 -->
 <html lang="en">
 <head>
@@ -129,9 +130,19 @@
     <h2>Step 3. Connect in Obaket</h2>
     <ol>
       <li>In Obaket, click the <strong>+</strong> (Add Connection) button in the sidebar.</li>
-      <li>Select <strong>Google Drive</strong>, then click <strong>Next</strong>.</li>
+      <li>Select <strong>Google Drive</strong>, then click <strong>Next</strong>.
+        <figure>
+          <img src="choose-google-drive.webp" width="2200" height="1440" alt="The Add Connection sheet in Obaket listing Google Drive among the cloud services">
+          <figcaption>Select Google Drive in the Add Connection sheet.</figcaption>
+        </figure>
+      </li>
       <li>Under <strong>OAuth Client</strong>, click <strong>Choose JSON File…</strong> and select the JSON file from step 1. Obaket shows which file it loaded.<br>
-        You can also click <strong>Paste JSON…</strong> and paste the contents of the file, or type the <strong>Client ID</strong> and <strong>Client secret</strong> into the fields under “Or enter the values.”</li>
+        You can also click <strong>Paste JSON…</strong> and paste the contents of the file, or type the <strong>Client ID</strong> and <strong>Client secret</strong> into the fields under “Or enter the values.”
+        <figure>
+          <img src="connect-google-drive.webp" width="2200" height="1440" alt="The Google Drive connection form in Obaket with the OAuth Client section and the Connect Google Drive button">
+          <figcaption>Give Obaket your OAuth client, then connect your Google account.</figcaption>
+        </figure>
+      </li>
       <li>Check the <strong>Connection Name</strong>, and change it if you like.</li>
       <li>Click <strong>Connect Google Drive</strong>. Your web browser opens Google’s sign-in page. Sign in with the same Google account as in step 1, and allow access. Obaket asks to see, edit, create, and delete your Google Drive files, so that it can do what you ask in the app. If your browser asks whether to open Obaket, allow it.</li>
       <li>Your browser returns you to Obaket, and the sheet shows “Google Drive account connected”. Click <strong>Save</strong>. The connection appears in the sidebar.</li>
