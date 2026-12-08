@@ -69,9 +69,9 @@
 <body>
   <div class="container">
     <h1>プライバシーポリシー</h1>
-    <p class="last-updated">最終更新日: 2026年12月6日</p>
+    <p class="last-updated">最終更新日: 2026年12月8日</p>
 
-    <p>Obaket（以下「本アプリ」）は、Amazon S3・Cloudflare R2・Google Cloud Storage・Dropbox・Box・pCloud・OneDrive・Google ドライブ・PikPak（WebDAV）などのクラウドストレージや、SFTP・FTP・SMB・WebDAV のサーバーを、ひとつの macOS アプリから閲覧・転送するためのクライアントです。本ポリシーは、本アプリがどのような情報を扱い、どのように保護するかを説明します。</p>
+    <p>Obaket（以下「本アプリ」）は、Amazon S3・Cloudflare R2・Backblaze B2・Google Cloud Storage・Dropbox・Box・pCloud・OneDrive・Google ドライブ・PikPak（WebDAV）・Internet Archive などのクラウドストレージや、SFTP・FTP・SMB・WebDAV のサーバーを、ひとつの macOS アプリから閲覧・転送するためのクライアントです。本ポリシーは、本アプリがどのような情報を扱い、どのように保護するかを説明します。</p>
 
     <div class="highlight">
       <p><strong>開発者にデータは届きません</strong></p>
@@ -143,7 +143,7 @@
     <h2>2. 通信先</h2>
     <p>本アプリが通信するのは、次の宛先のみです：</p>
     <ul>
-      <li><strong>あなたが設定したクラウドストレージやサーバーの接続先</strong>（Amazon S3 / Cloudflare R2 / Google Cloud Storage / Dropbox / Box / pCloud / OneDrive / Google ドライブ / PikPak の WebDAV、あなたが指定した SFTP・FTP・SMB・WebDAV のサーバーなど）。通信の暗号化は接続の種類によります。クラウドサービスと HTTPS の WebDAV は HTTPS、SFTP は SSH、FTPS は TLS で暗号化されます。暗号化しない FTP は接続の前に確認があり、HTTP の WebDAV はあなたが <code>http://</code> の接続先を指定したときだけ使われます。</li>
+      <li><strong>あなたが設定したクラウドストレージやサーバーの接続先</strong>（Amazon S3 / Cloudflare R2 / Backblaze B2 / Google Cloud Storage / Dropbox / Box / pCloud / OneDrive / Google ドライブ / PikPak の WebDAV / Internet Archive、あなたが指定した SFTP・FTP・SMB・WebDAV のサーバーなど）。通信の暗号化は接続の種類によります。クラウドサービスと HTTPS の WebDAV は HTTPS、SFTP は SSH、FTPS は TLS で暗号化されます。暗号化しない FTP は接続の前に確認があり、HTTP の WebDAV はあなたが <code>http://</code> の接続先を指定したときだけ使われます。</li>
       <li><strong>あなたが選んだサービスの API・認証・ファイル配信のホスト</strong>。Dropbox は Dropbox 社の認証サーバーと <code>api.dropboxapi.com</code> / <code>content.dropboxapi.com</code>、Box は <code>account.box.com</code> / <code>api.box.com</code> / <code>upload.box.com</code> と、ファイルやサムネイルの配信に使われる <code>*.boxcloud.com</code> / <code>*.boxcdn.net</code> など、pCloud は認証の <code>my.pcloud.com</code> と、地域ごとの API の <code>api.pcloud.com</code>（米国）/ <code>eapi.pcloud.com</code>（EU）、ファイルやサムネイルの配信に使われる <code>*.pcloud.com</code> のホスト、OneDrive は認証の <code>login.microsoftonline.com</code> と API の <code>graph.microsoft.com</code>、Microsoft がファイルやサムネイルの配信と、大きなファイルのアップロードの受け付けに使うホスト（これらの URL にはトークンを付けません）、Google Cloud Storage は <code>storage.googleapis.com</code>（サービスアカウントの JSON キーで接続したときは、アクセストークンの取得に <code>oauth2.googleapis.com</code> も使います）、Internet Archive は <code>archive.org</code> とそのダウンロードの配信先です。認証はいずれも、あなた自身のアカウントで行われます。</li>
       <li><strong>同じネットワーク内の SMB サーバーの探索</strong>。SMB の接続を作る画面では、接続先の候補を出すために Bonjour（ローカルネットワーク内の探索）を使います。</li>
       <li>Google ドライブを利用する場合、認証はあなた自身のアカウントによる OAuth を通じて Google 社の認証サーバー（<code>accounts.google.com</code> / <code>oauth2.googleapis.com</code>）と行い、ファイルの操作は Google Drive API（<code>www.googleapis.com</code>）と行います。サムネイルは、Google が示す配信のホスト（<code>*.googleusercontent.com</code> など）から取得します。</li>
@@ -177,7 +177,7 @@
     <p>クラウドストレージ上にあるあなたのファイルは、本アプリを削除しても削除されません。書き出した接続のファイルやダウンロードしたファイルも、あなた自身で管理してください。</p>
 
     <h2>6. 第三者サービスについて</h2>
-    <p>本アプリは、あなた自身が契約している外部のクラウドストレージサービスに接続します。本アプリは独立したサードパーティ製クライアントであり、Amazon Web Services、Cloudflare、Google、Microsoft、Dropbox、Box、pCloud、PikPak とは提携・後援・推奨の関係にありません。Amazon S3、Cloudflare R2、Google Cloud Storage、Dropbox、Box、pCloud、OneDrive、Google ドライブ、PikPak は各社の商標です。各サービスにおけるデータの取り扱いについては、それぞれのサービスのプライバシーポリシー（Google については <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google プライバシーポリシー</a>）をご確認ください。</p>
+    <p>本アプリは、あなた自身が契約している外部のクラウドストレージサービスに接続します。本アプリは独立したサードパーティ製クライアントであり、Amazon Web Services、Cloudflare、Backblaze、Google、Microsoft、Dropbox、Box、pCloud、PikPak、Internet Archive とは提携・後援・推奨の関係にありません。Amazon S3、Cloudflare R2、Backblaze B2、Google Cloud Storage、Dropbox、Box、pCloud、OneDrive、Google ドライブ、PikPak、Internet Archive は各社の商標です。各サービスにおけるデータの取り扱いについては、それぞれのサービスのプライバシーポリシー（Google については <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google プライバシーポリシー</a>）をご確認ください。</p>
 
     <h2>7. お子様のプライバシー</h2>
     <p>本アプリは 13 歳未満のお子様を対象としたサービスではありません。本アプリは開発者に対して個人情報を収集しません。</p>
