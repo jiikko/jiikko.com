@@ -69,9 +69,9 @@
 <body>
   <div class="container">
     <h1>Privacy Policy</h1>
-    <p class="last-updated">Last updated: December 4, 2026</p>
+    <p class="last-updated">Last updated: December 8, 2026</p>
 
-    <p>Obaket (the “App”) is a client for browsing and transferring cloud storage — such as Amazon S3, Cloudflare R2, Google Cloud Storage, Dropbox, Box, pCloud, Google Drive, and PikPak (WebDAV) — and SFTP, FTP, SMB, and WebDAV servers from a single macOS app. This policy explains what information the App handles and how it is protected.</p>
+    <p>Obaket (the “App”) is a client for browsing and transferring cloud storage — such as Amazon S3, Cloudflare R2, Backblaze B2, Google Cloud Storage, Dropbox, Box, pCloud, OneDrive, Google Drive, PikPak (WebDAV), and Internet Archive — and SFTP, FTP, SMB, and WebDAV servers from a single macOS app. This policy explains what information the App handles and how it is protected.</p>
 
     <div class="highlight">
       <p><strong>Your data never reaches the developer</strong></p>
@@ -89,7 +89,7 @@
 
     <h3>1.2 Data Stored on Your Mac</h3>
     <ul>
-      <li><strong>Connection settings</strong>: connection name, endpoint, region, bucket, and other connection metadata (excluding credentials). For services you sign in to, such as Box and pCloud, this also includes the account display name (or the login email address when there is no name).</li>
+      <li><strong>Connection settings</strong>: connection name, endpoint, region, bucket, and other connection metadata (excluding credentials). For services you sign in to, such as Box, pCloud, and OneDrive, this also includes the account display name (or the login email address when there is no name).</li>
       <li><strong>Caches</strong>: listing metadata (file names, sizes, modification dates, and so on), thumbnails, and file contents fetched for previews or reuse, to speed up display.</li>
       <li><strong>Transfer history and statistics</strong>: connection, remote path, operation type, transferred bytes, timestamps, and results or errors. Old statistics and finished history are deleted after about 30 days.</li>
       <li><strong>Records of interrupted operations</strong>: paths, progress, and identifiers of unfinished uploads, used to resume or clean up transfers and moves.</li>
@@ -122,7 +122,15 @@
       <li>Data obtained from pCloud (file contents and metadata such as file names and folder structure) is used <strong>solely to carry out the actions you perform within the App</strong>. It is never sent to the developer’s servers, used for advertising or analytics, or shared with any third party other than you.</li>
     </ul>
 
-    <h3>1.6 Access to Google Drive</h3>
+    <h3>1.6 Access to OneDrive</h3>
+    <ul>
+      <li>When you connect OneDrive, the App accesses the Microsoft Graph API through Microsoft OAuth 2.0, with permission granted by you from your own Microsoft account (a personal account, or a work or school account). The sign-in page opens in your web browser. A work or school account may not connect until an administrator of your organization approves the App.</li>
+      <li>The permissions requested are to read and write all files you can access (<code>Files.ReadWrite.All</code>), to receive a refresh token so the connection stays signed in (<code>offline_access</code>), and to read the signed-in user’s profile (<code>User.Read</code>). The file permission is used to list, preview, show thumbnails, download, upload, create folders, rename, move, copy, and delete. To identify and display the connected account, the App also reads your user ID, your display name (or your email address when there is no name), and the drive ID and type, and saves them in the connection settings.</li>
+      <li>The tokens received from OneDrive are stored in the macOS Keychain. When you export connections, the access token is included but the refresh token is not (on the importing Mac, you need to reconnect after the access token expires).</li>
+      <li>Data obtained from OneDrive (file contents and metadata such as file names and folder structure) is used <strong>solely to carry out the actions you perform within the App</strong>. It is never sent to the developer’s servers, used for advertising or analytics, or shared with any third party other than you.</li>
+    </ul>
+
+    <h3>1.7 Access to Google Drive</h3>
     <ul>
       <li>When you connect Google Drive, the App accesses the Google Drive API through Google OAuth, with permission granted by you from your own Google Account. The sign-in page opens in your web browser.</li>
       <li>Sign-in uses <strong>an OAuth client that you create in your own Google Cloud project</strong> (see the <a href="/obaket/docs/setup-google-drive/">setup guide</a>). Its client ID and client secret are stored with the connection settings on your Mac, and are included when you export connections. Connections created with earlier versions of the App use the App’s own OAuth client.</li>
@@ -135,8 +143,8 @@
     <h2>2. Communication Destinations</h2>
     <p>The App communicates only with the following destinations:</p>
     <ul>
-      <li><strong>The cloud storage and servers you configure</strong> (such as Amazon S3 / Cloudflare R2 / Google Cloud Storage / Dropbox / Box / pCloud / Google Drive / PikPak WebDAV, and the SFTP, FTP, SMB, and WebDAV servers you specify). Encryption depends on the connection type: cloud services and HTTPS WebDAV use HTTPS, SFTP uses SSH, and FTPS uses TLS. The App asks you to confirm before connecting with unencrypted FTP, and uses HTTP WebDAV only when you specify an <code>http://</code> address.</li>
-      <li><strong>The API, authentication, and file delivery hosts of the services you choose.</strong> For Dropbox: Dropbox’s authentication servers and <code>api.dropboxapi.com</code> / <code>content.dropboxapi.com</code>. For Box: <code>account.box.com</code> / <code>api.box.com</code> / <code>upload.box.com</code>, and the hosts Box uses to deliver files and thumbnails, such as <code>*.boxcloud.com</code> / <code>*.boxcdn.net</code>. For pCloud: <code>my.pcloud.com</code> for sign-in, the regional API at <code>api.pcloud.com</code> (United States) / <code>eapi.pcloud.com</code> (EU), and the <code>*.pcloud.com</code> hosts pCloud uses to deliver files and thumbnails. For Google Cloud Storage: <code>storage.googleapis.com</code> (and <code>oauth2.googleapis.com</code> to obtain access tokens when you connect with a service account JSON key). For Internet Archive: <code>archive.org</code> and its download servers. Authentication always uses your own account.</li>
+      <li><strong>The cloud storage and servers you configure</strong> (such as Amazon S3 / Cloudflare R2 / Backblaze B2 / Google Cloud Storage / Dropbox / Box / pCloud / OneDrive / Google Drive / PikPak WebDAV / Internet Archive, and the SFTP, FTP, SMB, and WebDAV servers you specify). Encryption depends on the connection type: cloud services and HTTPS WebDAV use HTTPS, SFTP uses SSH, and FTPS uses TLS. The App asks you to confirm before connecting with unencrypted FTP, and uses HTTP WebDAV only when you specify an <code>http://</code> address.</li>
+      <li><strong>The API, authentication, and file delivery hosts of the services you choose.</strong> For Dropbox: Dropbox’s authentication servers and <code>api.dropboxapi.com</code> / <code>content.dropboxapi.com</code>. For Box: <code>account.box.com</code> / <code>api.box.com</code> / <code>upload.box.com</code>, and the hosts Box uses to deliver files and thumbnails, such as <code>*.boxcloud.com</code> / <code>*.boxcdn.net</code>. For pCloud: <code>my.pcloud.com</code> for sign-in, the regional API at <code>api.pcloud.com</code> (United States) / <code>eapi.pcloud.com</code> (EU), and the <code>*.pcloud.com</code> hosts pCloud uses to deliver files and thumbnails. For OneDrive: <code>login.microsoftonline.com</code> for sign-in, the API at <code>graph.microsoft.com</code>, and the hosts Microsoft uses to deliver files and thumbnails and to receive large uploads (no token is attached to those URLs). For Google Cloud Storage: <code>storage.googleapis.com</code> (and <code>oauth2.googleapis.com</code> to obtain access tokens when you connect with a service account JSON key). For Internet Archive: <code>archive.org</code> and its download servers. Authentication always uses your own account.</li>
       <li><strong>Discovery of SMB servers on your local network.</strong> When you create an SMB connection, the App uses Bonjour (local network discovery) to suggest servers.</li>
       <li>When you use Google Drive, authentication is performed with Google’s authentication servers (<code>accounts.google.com</code> / <code>oauth2.googleapis.com</code>) via OAuth using your own account, and file operations go to the Google Drive API (<code>www.googleapis.com</code>). Thumbnails are downloaded from the hosts that Google provides for them (such as <code>*.googleusercontent.com</code>).</li>
     </ul>
@@ -169,7 +177,7 @@
     <p>Your files in cloud storage are not deleted when you delete the App. Exported connection files and downloaded files also remain under your control.</p>
 
     <h2>6. About Third-Party Services</h2>
-    <p>The App connects to external cloud storage services that you have contracted with yourself. The App is an independent third-party client and is not affiliated with, sponsored by, or endorsed by Amazon Web Services, Cloudflare, Google, Dropbox, Box, pCloud, or PikPak. Amazon S3, Cloudflare R2, Google Cloud Storage, Dropbox, Box, pCloud, Google Drive, and PikPak are trademarks of their respective owners. For how each service handles your data, please review that service’s own privacy policy (for Google, see the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>).</p>
+    <p>The App connects to external cloud storage services that you have contracted with yourself. The App is an independent third-party client and is not affiliated with, sponsored by, or endorsed by Amazon Web Services, Cloudflare, Backblaze, Google, Microsoft, Dropbox, Box, pCloud, PikPak, or the Internet Archive. Amazon S3, Cloudflare R2, Backblaze B2, Google Cloud Storage, Dropbox, Box, pCloud, OneDrive, Google Drive, PikPak, and Internet Archive are trademarks of their respective owners. For how each service handles your data, please review that service’s own privacy policy (for Google, see the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>).</p>
 
     <h2>7. Children’s Privacy</h2>
     <p>The App is not intended for children under the age of 13. The App does not collect personal information for the developer.</p>
