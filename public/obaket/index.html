@@ -52,22 +52,22 @@
 
     <section id="features" class="features">
       <div class="wrap section-space">
-        <h2>普段のファイル操作を、Obaket で。</h2>
+        <h2>保存する前に見て、コピーする前に比べる。</h2>
         <ol class="feature-list">
           <li>
             <span class="ordinal" aria-hidden="true">01</span>
-            <h3>保存先はサイドバーから切り替え</h3>
-            <p>たとえば、素材は Dropbox、バックアップは S3。接続先をサイドバーから開き、よく使うフォルダを別々のタブに置いておけます。</p>
+            <h3>動画の欲しい場面を、その場で確認</h3>
+            <p>対応する動画なら、全部を保存する前に再生できます。再生バーで目的の場面に飛んだり、再生速度を変えたりできます。</p>
           </li>
           <li>
             <span class="ordinal" aria-hidden="true">02</span>
-            <h3>写真や動画を、保存する前に確認</h3>
-            <p>似た名前の素材が並んでいても、サムネイルやプレビューで中身を見て選べます。対応する動画は、全体のダウンロードを待たずに再生できます。</p>
+            <h3>コピーする前に、フォルダの差を確認</h3>
+            <p>たとえば S3 と Dropbox のフォルダを比べて、片方にしかない項目や、同じ名前でサイズが違うファイルを確認できます。そのあと、必要なファイルだけ別のストレージへコピーできます。</p>
           </li>
           <li>
             <span class="ordinal" aria-hidden="true">03</span>
-            <h3>S3 のファイルを Dropbox にコピー</h3>
-            <p>自分でダウンロードしてアップし直す代わりに、Obaket でコピー先を選び、転送の進み具合を確認できます。仕事用と個人用はプロファイルで分けられます。</p>
+            <h3>転送の進み具合はメニューバーに</h3>
+            <p>別の作業をしながら、メニューバーでアップロード・ダウンロードの進み具合を確認。アプリを開き直したときは、未完了のアップロードを選んでやり直せます。</p>
           </li>
         </ol>
       </div>
@@ -81,8 +81,8 @@
           <h3>クラウドサービス</h3>
           <ul class="service-list">
             <li><strong>Dropbox</strong></li>
-            <li><strong>Google Drive</strong><div><span>自分の OAuth クライアントが必要</span><a href="./docs/setup-google-drive/ja/">接続ガイド</a></div></li>
-            <li><strong>OneDrive</strong></li>
+            <li><strong>Google Drive</strong><div><span>0.4.3 以降 · 自分の OAuth クライアントが必要</span><a href="./docs/setup-google-drive/ja/">接続ガイド</a></div></li>
+            <li><strong>OneDrive</strong><div><span>0.4.3 以降</span></div></li>
             <li><strong>Box</strong><div><a href="./docs/setup-box/">接続ガイド（英語）</a></div></li>
             <li><strong>pCloud</strong></li>
             <li><strong>PikPak WebDAV</strong><div><span>Premium アカウントで閲覧のみ</span></div></li>
@@ -94,7 +94,7 @@
           <ul class="service-list">
             <li><strong>Amazon S3</strong></li>
             <li><strong>Cloudflare R2</strong></li>
-            <li><strong>Google Cloud Storage</strong><div><span>HMAC キーまたは JSON キー</span><a href="./docs/setup-gcs/ja/">接続ガイド</a></div></li>
+            <li><strong>Google Cloud Storage</strong><div><span>公開バケットはキーなしで閲覧可。認証には HMAC キーまたは JSON キー</span><a href="./docs/setup-gcs/ja/">接続ガイド</a></div></li>
             <li><strong>Backblaze B2</strong><div><span>アプリケーションキーで接続</span></div></li>
             <li><strong>S3 互換</strong><div><span>Wasabi など</span></div></li>
           </ul>
