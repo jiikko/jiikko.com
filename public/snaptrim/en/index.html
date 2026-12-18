@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SnapTrim — Trim video losslessly, in seconds.</title>
+    <meta
+      name="description"
+      content="Lossless video trimmer for macOS. Frame-accurate trimming with no re-encoding. Handles AV1 and MKV via VLCKit. Fully local processing."
+    />
+    <meta property="og:title" content="SnapTrim — Trim video losslessly, in seconds." />
+    <meta
+      property="og:description"
+      content="Lossless video trimmer for macOS. Frame-accurate, no re-encoding."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="../og-image.png" />
+
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0f0a07;
+        --fg: #fff5eb;
+        --muted: rgba(255, 245, 235, 0.72);
+        --card: rgba(255, 255, 255, 0.06);
+        --card2: rgba(255, 255, 255, 0.085);
+        --border: rgba(255, 200, 150, 0.15);
+        --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+        --brand: #f97316;
+        --brand2: #fbbf24;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --bad: #ef4444;
+        --radius: 16px;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #fffbf7;
+          --fg: #1a0f05;
+          --muted: rgba(26, 15, 5, 0.72);
+          --card: rgba(255, 255, 255, 0.78);
+          --card2: rgba(255, 255, 255, 0.92);
+          --border: rgba(249, 115, 22, 0.15);
+          --shadow: 0 22px 70px rgba(26, 15, 5, 0.14);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", Helvetica, Arial, sans-serif;
+        color: var(--fg);
+        background:
+          radial-gradient(1200px 600px at 10% 0%, rgba(249, 115, 22, 0.35), transparent 60%),
+          radial-gradient(900px 500px at 80% 10%, rgba(251, 191, 36, 0.25), transparent 55%),
+          radial-gradient(800px 500px at 30% 95%, rgba(234, 88, 12, 0.18), transparent 55%),
+          var(--bg);
+        line-height: 1.6;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(14px);
+        background: color-mix(in srgb, var(--bg), transparent 55%);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 750;
+        letter-spacing: 0.2px;
+      }
+
+      .brand img {
+        width: 28px;
+        height: 28px;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .nav a {
+        font-size: 14px;
+        color: var(--muted);
+        padding: 8px 10px;
+        border-radius: 10px;
+      }
+
+      .nav a:hover {
+        background: var(--card);
+        color: var(--fg);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--fg);
+        font-weight: 650;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: var(--card2);
+      }
+
+      .btn-primary {
+        border-color: color-mix(in srgb, var(--brand), transparent 40%);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--brand), white 0%), color-mix(in srgb, var(--brand2), white 0%));
+        box-shadow: 0 18px 45px color-mix(in srgb, var(--brand), transparent 70%);
+      }
+
+      .btn-primary:hover {
+        border-color: color-mix(in srgb, var(--brand), transparent 10%);
+      }
+
+      .hero {
+        padding: 64px 0 28px;
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 28px;
+        align-items: center;
+      }
+
+      @media (max-width: 920px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: 42px;
+        }
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--card), transparent 0%);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .pill strong {
+        color: var(--fg);
+      }
+
+      h1 {
+        margin: 14px 0 12px;
+        line-height: 1.08;
+        font-size: clamp(34px, 4.4vw, 54px);
+        letter-spacing: -0.6px;
+      }
+
+      .lead {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .cta {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+
+      .microcopy {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 10px;
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+
+      .hero-shot {
+        padding: 14px;
+      }
+
+      .hero-shot img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: calc(var(--radius) - 8px);
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+
+      .badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--card), transparent 0%);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .badge b {
+        color: var(--fg);
+      }
+
+      section {
+        padding: 34px 0;
+      }
+
+      .section-title {
+        font-size: 24px;
+        margin: 0 0 10px;
+        letter-spacing: -0.2px;
+      }
+
+      .section-desc {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      @media (max-width: 920px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      @media (max-width: 920px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .card h3 {
+        margin: 8px 0 6px;
+        font-size: 16px;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--card2), transparent 0%);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 16px;
+        align-items: center;
+      }
+
+      @media (max-width: 920px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .steps {
+        display: grid;
+        gap: 12px;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 14px;
+      }
+
+      .num {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--brand), transparent 75%), transparent);
+        font-weight: 800;
+      }
+
+      .price-card {
+        padding: 18px;
+        text-align: center;
+      }
+
+      .money {
+        font-size: 42px;
+        font-weight: 850;
+        letter-spacing: -0.8px;
+        margin: 12px 0 8px;
+      }
+
+      .price-note {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 12px;
+      }
+
+      details {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+        padding: 12px 14px;
+      }
+
+      details + details {
+        margin-top: 10px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        color: var(--fg);
+        outline: none;
+      }
+
+      details p {
+        margin: 10px 0 0;
+        color: var(--muted);
+      }
+
+      .footer {
+        border-top: 1px solid var(--border);
+        padding: 22px 0 38px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .footer a {
+        color: var(--muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top">
+          <img src="../icon.png" alt="SnapTrim" width="28" height="28" style="border-radius: 6px;" />
+          <span>SnapTrim</span>
+        </a>
+        <nav class="nav" aria-label="Page navigation">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a class="btn btn-primary" href="https://apps.apple.com/us/app/id6756988299?mt=12" aria-label="Mac App Store">App Store</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <section class="hero" aria-label="Hero">
+        <div>
+          <div class="pill">
+            <span>macOS only / Fully local</span>
+            <span aria-hidden="true">•</span>
+            <strong>Lossless trimming</strong>
+          </div>
+          <h1>Trim video losslessly, in seconds.</h1>
+          <p class="lead">
+            SnapTrim does one thing: <strong>pick a start and end point, and cut out that range</strong> — frame-accurate, with no re-encoding and no quality loss.
+            Built on VLCKit, it <strong>handles AV1 and MKV video that QuickTime can't even open</strong>, including on M1/M2 Macs. Everything runs locally on your Mac.
+          </p>
+
+          <div class="cta">
+            <a class="btn btn-primary" href="https://apps.apple.com/us/app/id6756988299?mt=12">Get it on the Mac App Store</a>
+            <a class="btn" href="#how">See how it works</a>
+          </div>
+
+          <div class="badges" aria-label="Highlights">
+            <div class="badge"><b>Lossless trim</b> Frame-accurate</div>
+            <div class="badge"><b>Waveform</b> Precise cut points</div>
+            <div class="badge"><b>VLCKit</b> AV1 &amp; MKV</div>
+            <div class="badge"><b>Multi-tab</b> Edit in parallel</div>
+            <div class="badge"><b>Fully local</b> No cloud</div>
+          </div>
+
+          <p class="microcopy">
+            Requires macOS 13 or later. Your videos are processed entirely on your Mac — nothing is uploaded.
+          </p>
+        </div>
+
+        <div class="panel hero-shot" aria-label="Screenshot">
+          <img src="../screenshot-hero.png" alt="SnapTrim — Advanced mode" />
+        </div>
+      </section>
+
+      <section id="features" aria-label="Features">
+        <h2 class="section-title">Video trimming, simple and fast.</h2>
+        <p class="section-desc">
+          A dedicated trimmer: set a start and end point, and cut. It doesn't do multi-cut editing — it's made for
+          "remove the parts before and after" and "extract just this scene", and it does those perfectly.
+        </p>
+
+        <div class="grid">
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4 7h16M4 12h16M4 17h10"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <h3>Lossless, frame-accurate trimming</h3>
+            <p>No re-encoding, no quality loss, done in seconds.</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M3 12h18M3 6h18M3 18h18"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path d="M6 12v6M9 9v9M12 6v12M15 9v9M18 12v6" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </div>
+            <h3>Waveform display</h3>
+            <p>See silence and speech breaks at a glance to place your cut points precisely.</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="m8 12 3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>AV1 &amp; MKV via VLCKit</h3>
+            <p>Play and trim AV1 video and MKV files that QuickTime rejects — including on M1/M2 Macs.</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </div>
+            <h3>Fully local</h3>
+            <p>Everything runs on your Mac. No cloud, no uploads, no tracking of your files.</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="M7 15h2M11 15h2M15 15h2M7 11h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Simple interface</h3>
+            <p>A focused SwiftUI interface with only what trimming needs.</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="14" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="M8 3v3M16 3v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Multi-tab</h3>
+            <p>Open several videos side by side and switch tabs to work in parallel.</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+              </svg>
+            </div>
+            <h3>Frame-by-frame control</h3>
+            <p>Arrow keys move one frame at a time, with industry-standard I/O keys for in/out points.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-label="Comparison">
+        <h2 class="section-title">How it compares</h2>
+        <p class="section-desc">
+          No re-encoding means fast and pristine. The difference, side by side.
+        </p>
+
+        <div class="panel" style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <th style="padding: 12px; text-align: left; color: var(--muted); font-weight: 600; font-size: 13px;"> </th>
+                <th style="padding: 12px; text-align: left; font-weight: 650;">Conventional editors<br/><span style="font-size: 12px; font-weight: 400; color: var(--muted);">(re-encoding)</span></th>
+                <th style="padding: 12px; text-align: left; font-weight: 650; color: var(--brand);">SnapTrim<br/><span style="font-size: 12px; font-weight: 400; color: var(--muted);">(lossless)</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 12px; color: var(--muted); font-size: 14px;">Quality</td>
+                <td style="padding: 12px; font-size: 14px;">Degraded by re-compression</td>
+                <td style="padding: 12px; font-size: 14px; color: var(--ok);">✓ Original quality, untouched</td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 12px; color: var(--muted); font-size: 14px;">Processing time</td>
+                <td style="padding: 12px; font-size: 14px;">Minutes to tens of minutes</td>
+                <td style="padding: 12px; font-size: 14px; color: var(--ok);">✓ Seconds</td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 12px; color: var(--muted); font-size: 14px;">CPU load</td>
+                <td style="padding: 12px; font-size: 14px;">Heavy — fans spin up</td>
+                <td style="padding: 12px; font-size: 14px; color: var(--ok);">✓ Light and quiet</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px; color: var(--muted); font-size: 14px;">Output size</td>
+                <td style="padding: 12px; font-size: 14px;">Unpredictable after re-compression</td>
+                <td style="padding: 12px; font-size: 14px; color: var(--ok);">✓ Proportional to the trimmed length</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="how" aria-label="How it works">
+        <div class="split">
+          <div class="steps">
+            <h2 class="section-title">Three steps</h2>
+            <p class="section-desc">Open a video, choose the range, save. That's it.</p>
+
+            <div class="panel step">
+              <div class="num">1</div>
+              <div>
+                <strong>Open a video file</strong>
+                <div class="section-desc" style="margin: 6px 0 0">MP4, MOV, M4V, and MKV are supported.</div>
+              </div>
+            </div>
+            <div class="panel step">
+              <div class="num">2</div>
+              <div>
+                <strong>Set the trim range</strong>
+                <div class="section-desc" style="margin: 6px 0 0">Choose the start and end points.</div>
+              </div>
+            </div>
+            <div class="panel step">
+              <div class="num">3</div>
+              <div>
+                <strong>Save losslessly</strong>
+                <div class="section-desc" style="margin: 6px 0 0">No re-encoding. Done in seconds.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel hero-shot" aria-label="How it works">
+            <img src="../screenshot-simple.png" alt="SnapTrim — Simple mode" />
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" aria-label="Pricing">
+        <h2 class="section-title">Pricing</h2>
+        <p class="section-desc">
+          One-time purchase. Pay once, use it forever — no subscription.
+        </p>
+
+        <div class="panel" style="max-width: 400px; margin: 0 auto; padding: 24px; text-align: center; border-color: color-mix(in srgb, var(--brand), transparent 50%);">
+          <div style="font-size: 48px; font-weight: 850; letter-spacing: -1px;">$0.49</div>
+          <div style="color: var(--muted); margin-top: 8px;">One-time purchase</div>
+          <div style="margin-top: 20px;">
+            <a class="btn btn-primary" href="https://apps.apple.com/us/app/id6756988299?mt=12">Buy on the App Store</a>
+          </div>
+        </div>
+
+        <p style="margin-top: 16px; text-align: center; color: var(--muted); font-size: 13px;">
+          Price may vary by region.
+        </p>
+      </section>
+
+      <section aria-label="Use cases">
+        <h2 class="section-title">Who it's for</h2>
+        <p class="section-desc">
+          Anyone who needs to trim video.
+        </p>
+
+        <div class="grid-2">
+          <article class="panel" style="padding: 18px;">
+            <h3 style="margin: 0 0 8px; font-size: 18px;">Creators &amp; streamers</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 14px;">
+              Trim the heads and tails off your footage without losing quality before posting.
+            </p>
+          </article>
+
+          <article class="panel" style="padding: 18px;">
+            <h3 style="margin: 0 0 8px; font-size: 18px;">Video editors</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 14px;">
+              Prepare source material and make final adjustments, frame by frame.
+            </p>
+          </article>
+
+          <article class="panel" style="padding: 18px;">
+            <h3 style="margin: 0 0 8px; font-size: 18px;">Production work</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 14px;">
+              Large files process quickly, and the waveform shows exactly where audio breaks.
+            </p>
+          </article>
+
+          <article class="panel" style="padding: 18px;">
+            <h3 style="margin: 0 0 8px; font-size: 18px;">Everyone else</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 14px;">
+              Cut the unwanted parts from family videos with a simple, friendly interface.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="faq" aria-label="FAQ">
+        <h2 class="section-title">FAQ</h2>
+        <p class="section-desc">Frequently asked questions.</p>
+
+        <details>
+          <summary>What does SnapTrim do?</summary>
+          <p>
+            It trims the unwanted parts from a video file — losslessly, without re-encoding, with frame-accurate cut points.
+          </p>
+        </details>
+
+        <details>
+          <summary>What does "lossless" mean?</summary>
+          <p>
+            The video is cut without re-encoding (re-compressing), so the original picture and sound quality are preserved 100%.
+            Conventional editors re-compress and lose a little quality; SnapTrim avoids that entirely.
+          </p>
+        </details>
+
+        <details>
+          <summary>Which formats are supported?</summary>
+          <p>
+            MP4, MOV, M4V, and MKV files, with codecs including H.264, H.265, and AV1 (via VLCKit).
+          </p>
+        </details>
+
+        <details>
+          <summary>How fast is it?</summary>
+          <p>
+            Because there's no re-encoding, trimming finishes in seconds (depending on file size) — far faster than re-encoding in a conventional editor.
+          </p>
+        </details>
+
+        <details>
+          <summary>Does it upload my videos?</summary>
+          <p>
+            No. Everything runs on your Mac, with no communication to external servers.
+          </p>
+        </details>
+
+        <details>
+          <summary>System requirements?</summary>
+          <p>
+            macOS 13 (Ventura) or later, on Apple Silicon.
+          </p>
+        </details>
+
+        <details>
+          <summary>Refunds?</summary>
+          <p>
+            Refunds follow Apple's <a href="https://support.apple.com/en-us/HT204084" style="text-decoration: underline;">refund policy</a>.
+            Since purchases go through the App Store, please contact Apple Support.
+          </p>
+        </details>
+
+        <details>
+          <summary>Keyboard shortcuts?</summary>
+          <p>
+            Yes — industry-standard shortcuts: I/O keys set trim points, arrow keys move frame by frame, ⌘E trims.
+            The full list is available inside the app.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I edit multiple videos at once?</summary>
+          <p>
+            Yes. Multi-tab support lets you open several videos at once and switch with ⌃Tab.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can it cut out multiple sections?</summary>
+          <p>
+            No. SnapTrim is a <strong>dedicated trimmer</strong>: it cuts out one range between a start and end point.
+            It doesn't delete multiple sections and join the rest — it's specialized for simple trimming jobs like removing heads/tails or extracting a scene.
+          </p>
+        </details>
+
+        <details>
+          <summary>Support &amp; contact</summary>
+          <p>
+            Questions and feedback are welcome on <a href="https://github.com/jiikko/product-feedback" style="text-decoration: underline;" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.
+            See also the <a href="../support.html" style="text-decoration: underline;">support page</a> (Japanese).
+          </p>
+        </details>
+      </section>
+
+      <section aria-label="Call to action">
+        <div class="panel" style="padding: 18px">
+          <div class="split" style="gap: 14px">
+            <div>
+              <h2 class="section-title" style="margin-bottom: 8px">Video trimming, made simple.</h2>
+              <p class="section-desc" style="margin: 0">
+                Lossless, fast, fully local. Trim smarter with SnapTrim.
+              </p>
+            </div>
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap">
+              <a class="btn btn-primary" href="https://apps.apple.com/us/app/id6756988299?mt=12">App Store</a>
+              <a class="btn" href="https://github.com/jiikko/product-feedback" target="_blank" rel="noopener noreferrer">Contact</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer" aria-label="Footer">
+        <div class="container">
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; align-items: center">
+            <div>
+              <strong style="color: var(--fg)">SnapTrim</strong>
+              <div>© 2025</div>
+            </div>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap">
+              <a href="../privacy.html">Privacy Policy (Japanese)</a>
+              <a href="../support.html">Support (Japanese)</a>
+              <a href="https://github.com/jiikko/product-feedback" target="_blank" rel="noopener noreferrer">Contact</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
