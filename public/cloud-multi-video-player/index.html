@@ -1,0 +1,968 @@
+<!doctype html>
+<!--
+  ⚠️ 多言語版あり / Multi-language LP
+  ────────────────────────────────
+  このファイルを更新したら、英語版も揃えて更新すること:
+    → public/cloud-multi-video-player/en/index.html  (URL: /cloud-multi-video-player/en)
+
+  特にコピー・料金・機能一覧・FAQの内容変更は両方に反映する。
+-->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cloud Multi-Video Player — 複数動画を同時再生</title>
+    <meta
+      name="description"
+      content="クラウド上の動画を複数同時再生。レイアウト可変（1x1〜3x3）。タブで作業状態を保持、一括操作で比較作業を効率化するmacOSアプリ。"
+    />
+    <meta property="og:title" content="Cloud Multi-Video Player — 複数動画を同時再生" />
+    <meta
+      property="og:description"
+      content="クラウド上の動画を複数同時再生。レイアウト可変（1x1〜3x3）。タブで作業状態を保持、一括操作で比較作業を効率化するmacOSアプリ。"
+    />
+    <meta property="og:type" content="website" />
+    <!--
+      📸 OGP画像（SNSシェア用）
+      ────────────────────────────────
+      ファイル名: og-image.png
+      サイズ: 1200x630px（推奨）
+      内容: ヒーローショットを流用するか、テキストオーバーレイ付きの専用画像
+    -->
+    <meta property="og:image" content="./og-image.png" />
+    <link rel="icon" type="image/png" href="./icon-128.png" />
+
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b0f17;
+        --fg: #eaf0ff;
+        --muted: rgba(234, 240, 255, 0.72);
+        --card: rgba(255, 255, 255, 0.06);
+        --card2: rgba(255, 255, 255, 0.085);
+        --border: rgba(255, 255, 255, 0.12);
+        --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+        --brand: #2b70ff;
+        --brand2: #7b61ff;
+        --link: #8fb4ff;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --bad: #ef4444;
+        --radius: 16px;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f6f7fb;
+          --fg: #0b1324;
+          --muted: rgba(11, 19, 36, 0.72);
+          --card: rgba(255, 255, 255, 0.78);
+          --card2: rgba(255, 255, 255, 0.92);
+          --border: rgba(11, 19, 36, 0.12);
+          --shadow: 0 22px 70px rgba(11, 19, 36, 0.14);
+          --link: #1d5bdb;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", Helvetica, Arial, sans-serif;
+        color: var(--fg);
+        background: var(--bg);
+        line-height: 1.6;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(14px);
+        background: color-mix(in srgb, var(--bg), transparent 55%);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 750;
+        letter-spacing: 0.2px;
+      }
+
+      .brand img {
+        width: 28px;
+        height: 28px;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .nav a {
+        font-size: 14px;
+        color: var(--muted);
+        padding: 8px 10px;
+        border-radius: 10px;
+      }
+
+      .nav a:hover {
+        background: var(--card);
+        color: var(--fg);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--fg);
+        font-weight: 650;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: var(--card2);
+      }
+
+      /* .btn.btn-primary にしているのは、.btn:hover / .nav a / .nav a:hover (白系の背景・灰色の文字) に勝たせるため */
+      .btn.btn-primary {
+        color: #fff;
+        border-color: color-mix(in srgb, var(--brand), transparent 40%);
+        background: linear-gradient(135deg, #1d5bdb, #6247e6);
+        box-shadow: 0 18px 45px color-mix(in srgb, var(--brand), transparent 70%);
+      }
+
+      .btn.btn-primary:hover {
+        color: #fff;
+        border-color: color-mix(in srgb, var(--brand), transparent 10%);
+        background: linear-gradient(135deg, #174cba, #5238cf);
+      }
+
+      /* 1 段目はキャッチコピーを全幅で 1 行、2 段目は説明 (左) とスクリーンショット (右) */
+      .hero {
+        padding: 24px 0 0;
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 18px 28px;
+        align-items: center;
+      }
+
+      .hero h1 {
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 920px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: 20px;
+        }
+      }
+
+      h1 {
+        margin: 0;
+        word-break: keep-all;
+        line-height: 1.08;
+        font-size: clamp(34px, 4.4vw, 54px);
+        letter-spacing: -0.6px;
+      }
+
+      .lead {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .cta {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+
+      .microcopy {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 10px;
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+
+      .hero-shot {
+        padding: 14px;
+      }
+
+      .hero-shot img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: calc(var(--radius) - 8px);
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+
+      .badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--card), transparent 0%);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .badge b {
+        color: var(--fg);
+      }
+
+      /* セクション間の余白は見出しの上の 15px だけにする (前のセクションの下は 0) */
+      section {
+        padding: 15px 0 0;
+      }
+
+      #how {
+        padding-top: 25px;
+      }
+
+      .section-title {
+        font-size: 24px;
+        margin: 0 0 10px;
+        letter-spacing: -0.2px;
+      }
+
+      .section-desc {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      @media (max-width: 920px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        column-gap: 12px;
+        row-gap: 10px;
+        align-items: center;
+      }
+
+      .card h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .card p {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--card2), transparent 0%);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      @media (max-width: 920px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .steps {
+        display: grid;
+        gap: 12px;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 14px;
+      }
+
+      .num {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--brand), transparent 75%), transparent);
+        font-weight: 800;
+      }
+
+      .pricing {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      @media (max-width: 920px) {
+        .pricing {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .price-single {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 28px;
+        align-items: center;
+      }
+
+      .price-single .price-main .price-row {
+        margin-top: 10px;
+      }
+
+      .price-single ul.list {
+        margin: 0;
+      }
+
+      @media (max-width: 760px) {
+        .price-single {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          padding: 20px;
+        }
+      }
+
+      .price {
+        padding: 18px;
+      }
+
+      .plan {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .plan h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .tag {
+        font-size: 13px;
+        font-weight: 750;
+        color: var(--fg);
+        border: 1px solid color-mix(in srgb, var(--brand), transparent 30%);
+        background: color-mix(in srgb, var(--brand), transparent 82%);
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+
+      .price-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        margin: 12px 0 8px;
+      }
+
+      .money {
+        font-size: 34px;
+        font-weight: 850;
+        letter-spacing: -0.8px;
+      }
+
+      .list {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+      }
+
+      .list li {
+        margin: 8px 0;
+      }
+
+      details {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+        padding: 12px 14px;
+      }
+
+      details + details {
+        margin-top: 10px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        color: var(--fg);
+        outline: none;
+      }
+
+      details p {
+        margin: 10px 0 0;
+        color: var(--muted);
+      }
+
+      /* 全体の a は装飾なし (ナビ・ボタン用)。本文中のリンクだけ下線と色でリンクと分かるようにする */
+      details p a {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      details p a:hover {
+        text-decoration-thickness: 2px;
+      }
+
+      .footer {
+        border-top: 1px solid var(--border);
+        padding: 22px 0 38px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .footer a {
+        color: var(--muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top">
+          <img src="./icon-128.png" alt="Cloud Multi-Video Player" width="28" height="28" style="border-radius: 6px;" />
+          <span>Cloud Multi-Video Player</span>
+        </a>
+        <nav class="nav" aria-label="ページ内ナビゲーション">
+          <a href="#features">特徴</a>
+          <a href="#how">使い方</a>
+          <a href="#auth-flow">連携方法</a>
+          <a href="#pricing">料金</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/jiikko/product-feedback" target="_blank" rel="noopener noreferrer">サポート</a>
+          <a class="btn btn-primary" href="https://apps.apple.com/jp/app/id6756692198?mt=12" aria-label="Mac App Storeで入手">App Store</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <section class="hero" aria-label="ヒーロー">
+        <h1>クラウドの動画を、<wbr />並べて同時再生。</h1>
+        <div>
+          <p class="lead">
+            複数の動画を並べて再生し、見比べながら確認できるmacOSアプリ。
+            <strong>映像制作のカット比較、教材の確認、レビュー作業</strong>など、
+            複数動画を行き来する場面に。レイアウトは<strong>1x1〜3x3</strong>で切り替え可能。
+          </p>
+
+          <div class="cta">
+            <a class="btn btn-primary" href="https://apps.apple.com/jp/app/id6756692198?mt=12">Mac App Storeで入手</a>
+            <a class="btn" href="#how">3ステップで使い方を見る</a>
+          </div>
+
+          <div class="badges" aria-label="特徴の要点">
+            <div class="badge"><b>同時プレビュー</b> 最大9枠</div>
+            <div class="badge"><b>レイアウト可変</b> 1x1〜3x3</div>
+            <div class="badge"><b>一括操作</b> 再生/停止/シーク</div>
+            <div class="badge"><b>タブ</b> 作業状態を切替</div>
+            <div class="badge"><b>再生速度</b> 最大5倍</div>
+            <div class="badge"><b>キーボード操作</b> 対応</div>
+          </div>
+
+          <p class="microcopy">
+            ※ 本アプリはDropboxにあるファイルを再生するツールです。Webサイトから直接ダウンロードする機能は提供しません。コンテンツの権利・各サービス規約を遵守してください。再生の軽快さは回線/環境/ファイルにより変わります。
+          </p>
+        </div>
+
+        <!--
+          📸 ヒーローショット（メイン画像）
+          ────────────────────────────────
+          ★ ファイル名: 01_hero.png ★
+
+          目的: アプリの価値を一目で伝える「顔」となる画像
+
+          推奨構成:
+          - 2x2 または 3x3 レイアウトで複数動画が同時再生されている状態
+          - サイドバーが見えている（Dropbox連携がわかる）
+          - 動画は実際のコンテンツ（映像制作風、比較作業風など）
+          - ウィンドウ全体をキャプチャ（macOSのウィンドウシャドウ付き推奨）
+
+          避けるべき:
+          - 1x1レイアウト（複数同時再生の価値が伝わらない）
+          - 空のスロットが多い状態
+          - 個人情報や著作権のある動画
+
+          サイズ: 1280x800px以上推奨（Retina対応なら2560x1600px）
+        -->
+        <div class="panel hero-shot" aria-label="スクリーンショット" data-screenshot="01_hero.png">
+          <img src="./01_hero.png" alt="アプリ画面のスクリーンショット" />
+        </div>
+      </section>
+
+      <section id="features" aria-label="特徴">
+        <h2 class="section-title">クラウドの動画プレビューを、作業向けに。</h2>
+        <p class="section-desc">
+          ブラウザのプレビューは便利ですが、複数同時に見比べたり、レイアウトを頻繁に切り替えたりする用途では手間が残ります。
+          本アプリは「並べる」「切り替える」「すぐ再生する」を重視したUIです。
+        </p>
+
+        <div class="grid">
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4 5h7v7H4V5Zm9 0h7v7h-7V5ZM4 14h7v7H4v-7Zm9 0h7v7h-7v-7Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <h3>複数動画を同時再生</h3>
+            <p>最大9枠まで同時表示。複数候補を並べて見比べられます。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4 8h16M8 4v16"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <h3>レイアウトは可変</h3>
+            <p>1x1 / 2x2 / 3x3 で切り替え。用途に合わせて“見える量”を調整できます。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" />
+                <path d="M9 3v18M3 9h18" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </div>
+            <h3>タブ</h3>
+            <p>タブごとに作業状態を保持。タブを切り替えるだけで、別の動画セットに移れます。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M6 4v16M10 4v16M14 4v16M18 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>一括操作</h3>
+            <p>全動画の再生/停止/先頭シークをワンクリック。比較作業のテンポを上げます。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </div>
+            <h3>安定した同時再生</h3>
+            <p>複数動画を同時に読み込んでも途切れにくい、ローカル配信レイヤーで並列ストリーミングを安定化。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="7" width="7" height="10" rx="1" stroke="currentColor" stroke-width="2" />
+                <path d="M14 12h7M17 9l3 3-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>ドラッグ&ドロップ</h3>
+            <p>サイドバーからスロットへ直接ドラッグ。スロット間の入れ替えもマウスで。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="M7 15h2M11 15h2M15 15h2M7 11h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>キーボードで素早く操作</h3>
+            <p>数字キーで位置ジャンプ、矢印キーで60秒シーク。マウスに手を伸ばさずテンポよく操作。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>最大5倍速で高速チェック</h3>
+            <p>再生速度を1〜5倍で調整。長い動画のレビュー作業を効率化。全動画に一括適用も可能。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>外部アプリ連携</h3>
+            <p>URL スキームでファイルマネージャーなど外部ツールから動画を開ける。ストリーミングプレイヤーとして使用可能。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 8v4l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                <path d="M4 4l2 2M20 4l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>前回の続きからすぐ再開</h3>
+            <p>再生位置・レイアウト・フォルダを自動保存。アプリを閉じても次回起動時に復元。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 4h10l6 6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M14 4v6h6" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M9 14h6M9 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>アプリ内でファイル整理</h3>
+            <p>Dropbox上の動画をアプリから直接リネーム・削除。確認作業中に見つけた整理対象をその場で処理できます。</p>
+          </article>
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="5" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="M10.5 9.25v5l4.5-2.5-4.5-2.5z" fill="currentColor" />
+                <path d="M9 21h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>AV1にも対応</h3>
+            <p>Chromiumベースの再生エンジンのため、AV1・VP9など幅広いコーデックに対応。AV1のハードウェアデコーダーを持たないM1/M2 Macでも、AV1動画をそのまま再生できます。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="how" aria-label="使い方">
+        <div class="split">
+          <div class="steps">
+            <h2 class="section-title">使い方は3ステップ</h2>
+            <p class="section-desc">アプリの基本的な流れを紹介します。</p>
+
+            <div class="panel step">
+              <div class="num">1</div>
+              <div>
+                <strong>Dropboxに接続</strong>
+                <div class="section-desc" style="margin: 6px 0 0">ログインして、動画フォルダへ。</div>
+              </div>
+            </div>
+            <div class="panel step">
+              <div class="num">2</div>
+              <div>
+                <strong>レイアウトを選んで並べる</strong>
+                <div class="section-desc" style="margin: 6px 0 0">1x1 / 2x2 / 3x3 を切り替え、ドラッグしてグリッドへ。</div>
+              </div>
+            </div>
+            <div class="panel step">
+              <div class="num">3</div>
+              <div>
+                <strong>同時再生して見比べる</strong>
+                <div class="section-desc" style="margin: 6px 0 0">再生/停止/シークなどをまとめて操作し、テンポよく確認。</div>
+              </div>
+            </div>
+          </div>
+
+          <!--
+            📸 使い方セクション画像
+            ────────────────────────────────
+            ★ ファイル名: 02_howto.png ★
+
+            目的: ドラッグ&ドロップ操作のイメージを伝える
+
+            推奨構成:
+            - サイドバーから動画をドラッグしてスロットにドロップする瞬間
+            - または、複数動画がグリッドに配置された状態（2x2推奨）
+            - ドラッグ中のゴースト表示があるとベスト
+
+            代替案:
+            - GIF/動画で操作フローを見せる（将来対応）
+          -->
+          <div class="panel hero-shot" aria-label="使い方のイメージ" data-screenshot="02_howto.png">
+            <img src="./02_howto.png" alt="使い方のイメージ" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Dropbox Authorization Flow (for Dropbox API review) -->
+      <section id="auth-flow" aria-label="Dropbox認証フロー">
+        <h2 class="section-title">Dropbox Authorization Flow / Dropboxとの連携方法</h2>
+        <p class="section-desc">
+          Cloud Multi-Video Player uses secure OAuth 2.0 to connect to your Dropbox account. Your password is never shared with the app.<br />
+          本アプリはOAuth 2.0を使用してDropboxに安全に接続します。パスワードがアプリに共有されることはありません。
+        </p>
+
+        <div class="grid">
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Step 1: Start Login</h3>
+            <p>Click "Connect Dropbox" button in the app.<br />アプリ内の「Connect Dropbox」ボタンをクリック。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>Step 2: Authorize on Dropbox</h3>
+            <p>Review the requested permissions on Dropbox's official page and click "Allow".<br />Dropbox公式ページで権限を確認し「許可」をクリック。</p>
+          </article>
+
+          <article class="panel card">
+            <div class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>Step 3: Start Using</h3>
+            <p>After authorization, browse and play your videos immediately.<br />認証完了後、すぐに動画の閲覧・再生が可能になります。</p>
+          </article>
+        </div>
+
+        <div class="panel" style="padding: 16px; margin-top: 16px;">
+          <h3 style="margin: 0 0 8px; font-size: 16px;">Requested Permissions / 要求する権限</h3>
+          <ul class="list" style="margin: 0;">
+            <li><strong>files.metadata.read</strong> — Browse folders and search videos / フォルダ閲覧・動画検索</li>
+            <li><strong>files.content.read</strong> — Stream videos and display thumbnails / 動画再生・サムネイル表示</li>
+            <li><strong>files.content.write</strong> — Rename and delete videos from inside the app / アプリ内からのファイルリネーム・削除</li>
+            <li><strong>account_info.read</strong> — Display signed-in account (name, email, country) / ログイン中のアカウント情報表示(名前・メール・国)</li>
+          </ul>
+          <p style="margin: 12px 0 0; color: var(--muted); font-size: 13px;">
+            All video playback happens locally on your Mac. No data is uploaded to external servers.<br />
+            すべての動画再生はMac上でローカルに行われます。外部サーバーへのデータ送信はありません。
+          </p>
+        </div>
+      </section>
+
+      <section id="pricing" aria-label="料金">
+        <h2 class="section-title">料金</h2>
+        <p class="section-desc">
+          Mac App Storeの自動更新サブスクリプションです。
+        </p>
+
+        <div class="panel price-single" style="border-color: color-mix(in srgb, var(--brand), transparent 45%)">
+          <div class="price-main">
+            <div class="plan">
+              <h3>Pro</h3>
+            </div>
+            <div class="price-row">
+              <div class="money">¥550<span style="font-size: 14px; font-weight: 650; color: var(--muted)"> / 月（税込）</span></div>
+              <span class="tag">7日間無料トライアル付き</span>
+            </div>
+            <p style="margin: 0 0 16px; color: var(--muted); font-size: 14px">
+              最初の7日間は無料で全機能をお試しいただけます。課金はMac App Storeのアカウント設定に従います。
+            </p>
+            <a class="btn btn-primary" href="https://apps.apple.com/jp/app/id6756692198?mt=12">Mac App Storeで入手</a>
+          </div>
+          <ul class="list">
+            <li>最大9枠の同時プレビュー</li>
+            <li>同期再生 / 一括操作</li>
+            <li>タブ（切替・状態復元）</li>
+            <li>レイアウト可変（1x1〜3x3）・最大5倍速</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="faq" aria-label="よくある質問">
+        <h2 class="section-title">FAQ</h2>
+        <p class="section-desc">よくあるご質問をまとめました。</p>
+
+        <details>
+          <summary>このアプリは何をしてくれる？</summary>
+          <p>
+            Dropbox内の動画を複数同時に再生し、レイアウトを切り替えながら見比べられます。
+            タブで作業状態を保持し、一括操作で複数動画をまとめてコントロールできます。
+          </p>
+        </details>
+        <details>
+          <summary>Webサイトから直接ダウンロードできる？</summary>
+          <p>
+            できません。本アプリはDropboxにあるファイルを再生するツールで、Webから直接ダウンロードする機能は提供しません。
+            コンテンツの権利・各サービス規約を遵守してください。
+          </p>
+        </details>
+        <details>
+          <summary>対応している動画形式は？</summary>
+          <p>
+            本アプリはChromiumベースのため、<strong>H.264 / VP9 / AV1</strong> など幅広いコーデックに対応しています。
+            AV1は、ハードウェアデコーダーを持たないM1/M2 Macでも再生できます。
+            DRM保護された動画は再生できません。
+          </p>
+          <ul class="list">
+            <li>表示対象の拡張子: .mp4 / .mov / .m4v / .webm / .mkv / .avi / .wmv / .3gp / .ogg</li>
+          </ul>
+        </details>
+        <details>
+          <summary>外部アプリから動画を開ける？（開発者向け）</summary>
+          <p><strong>URL スキーム仕様:</strong></p>
+          <pre style="background: var(--card2); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; border: 1px solid var(--border); margin: 8px 0;">dbmvplayer://load?localPath={Dropbox同期フォルダ内のファイルパス}</pre>
+
+          <p style="margin-top: 12px;"><strong>パラメータ:</strong></p>
+          <ul class="list" style="margin: 4px 0;">
+            <li><code>localPath</code> (必須): Dropbox 同期フォルダ配下のファイルの絶対パス（URL エンコード必須）</li>
+          </ul>
+
+          <p style="margin-top: 12px;"><strong>Swift サンプルコード:</strong></p>
+          <pre style="background: var(--card2); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; border: 1px solid var(--border); margin-top: 8px;"><code>let path = "/Users/koji/Library/CloudStorage/Dropbox/Videos/sample.mp4"
+let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+let urlString = "dbmvplayer://load?localPath=\(encoded)"
+NSWorkspace.shared.open(URL(string: urlString)!)</code></pre>
+
+          <p style="margin-top: 12px;"><strong>Shell サンプルコード:</strong></p>
+          <pre style="background: var(--card2); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; border: 1px solid var(--border); margin-top: 8px;"><code>open "dbmvplayer://load?localPath=/Users/koji/Library/CloudStorage/Dropbox/Videos/sample.mp4"</code></pre>
+        </details>
+        <details>
+          <summary>Dropboxアカウントが必須？</summary>
+          <p>Dropbox上の動画を扱う設計のため、基本的に必要です（将来の変更は未定）。</p>
+        </details>
+        <details>
+          <summary>Mac 内（ローカル）の動画ファイルも再生できる？</summary>
+          <p>
+            本アプリは Dropbox 上の動画を再生するアプリです。Mac 内の動画ファイルを並べて再生したい場合は、姉妹アプリの
+            <a href="https://jiikko.com/video-grid-player/">Video Grid Player</a> をご利用ください。最大 9 本（3x3）まで同時に再生できます。
+          </p>
+        </details>
+        <details>
+          <summary>Windows版はある？</summary>
+          <p>現時点ではmacOS専用です。</p>
+        </details>
+      </section>
+
+
+      <section aria-label="最後のCTA">
+        <div class="panel" style="padding: 18px">
+          <div class="split" style="gap: 14px">
+            <div>
+              <h2 class="section-title" style="margin-bottom: 8px">クラウドの動画を並べて、すぐ見比べる。</h2>
+              <p class="section-desc" style="margin: 0">
+                複数同時再生、タブ、一括操作で、見比べ作業を軽くする。
+              </p>
+            </div>
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap">
+              <a class="btn btn-primary" href="https://apps.apple.com/jp/app/id6756692198?mt=12">App Store</a>
+              <a class="btn" href="https://github.com/jiikko/product-feedback" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer" aria-label="フッター">
+        <div class="container">
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; align-items: center">
+            <div>
+              <strong style="color: var(--fg)">Cloud Multi-Video Player</strong>
+              <div>© 2025</div>
+            </div>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap">
+              <a href="privacy.html">プライバシーポリシー</a>
+              <a href="terms.html">利用規約</a>
+              <a href="https://github.com/jiikko/product-feedback" target="_blank" rel="noopener noreferrer">サポート</a>
+              <a href="mailto:support@jiikko.com">support@jiikko.com</a>
+            </div>
+          </div>
+          <p style="margin: 12px 0 0">
+            ※ Dropbox は Dropbox, Inc. の商標です。本アプリは Dropbox, Inc. と提携・承認されたものではなく、同社が提供・保証するものでもありません。
+          </p>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
